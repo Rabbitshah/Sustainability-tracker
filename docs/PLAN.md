@@ -17,8 +17,9 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D10 | DONE | Register runs Django `validate_password` (field errors). Emission `value` must be >0 and <=1,000,000; `date` not in future. API errors stay DRF default (`{field:[msgs]}` / `{detail}`); only addition is a JSON `handler404` (unknown URLs returned HTML). Signup shows server errors. Smoke 37/39 (S3, C3 fixed). Email lowercased at register + login (`LoginSerializer` via SIMPLE_JWT `TOKEN_OBTAIN_SERIALIZER`, routes unchanged); dev DB had 0 mixed-case users. Lockfile noise discarded, `npm ci` in use. |
 | D11 | DONE | 25 tests in `backend/core/tests/` (conversions, auth, isolation), ~3.5 s, no Celery/Redis, no hardcoded factors. Run: `docker compose exec backend python manage.py test -v 2`. Mutation-checked (see commit msg). Smoke still 37/39. |
 | D12 | DONE | 50 tests total (~6.4 s). Added validation (POST+PATCH), CRUD, file ownership, misc endpoints, KPI grouping, ai_advice cases, PDF-with-data. C5 fixed (real days in last month). 7 mutation checks. Smoke 37/39. |
-| D13 | NEXT | CSV upload: type/size checks, visible failure state (S5, C4). |
-| D14+ | TODO | |
+| D13 | DONE | CSV only (server-derived read-only `file_type`), max 2 MB / 5,000 rows, UTF-8 + header check, all-or-nothing import reusing `EmissionRecordSerializer`, `UploadedFile.status/error/rows_imported` (migration 0007), idempotent task with logging. pandas and pdfplumber/pdf_parser removed. 71 tests (~9.6 s), smoke 39/39 (bad-CSV check now polls `/api/files/<id>/`). No upload UI exists (not built). Existing 33 dev upload rows show status `pending` (old rows, never re-run). |
+| D14 | NEXT | Buffer + week-2 checkpoint. FAILING items: UI pass table empty, factor sources TODO(user). |
+| D15+ | TODO | |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
