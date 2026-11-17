@@ -19,10 +19,12 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setErrors([]);
 
     try {
       const response = await api.post("/accounts/register/", {
@@ -35,7 +37,15 @@ export default function Signup() {
       navigate("/dashboard");
     } catch (error) {
       console.error("Signup failed", error);
-      alert("Registration failed. Please try again.");
+      // DRF field errors look like {password: ["msg", ...], email: ["msg"]}.
+      const data = (error as { response?: { data?: unknown } }).response?.data;
+      const messages =
+        data && typeof data === "object"
+          ? Object.values(data).flat().map(String)
+          : [];
+      setErrors(
+        messages.length ? messages : ["Registration failed. Please try again."],
+      );
     } finally {
       setLoading(false);
     }
@@ -140,6 +150,14 @@ export default function Signup() {
                 </button>
               </div>
             </div>
+
+            {errors.length > 0 && (
+              <ul role="alert" className="space-y-1 text-sm text-red-600">
+                {errors.map((msg) => (
+                  <li key={msg}>{msg}</li>
+                ))}
+              </ul>
+            )}
 
             <button
               disabled={loading}

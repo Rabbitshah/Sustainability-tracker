@@ -43,3 +43,7 @@ urlpatterns = [
     path('api-auth/', include('rest_framework.urls')),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+# Unknown URLs would otherwise return Django's HTML 404 page; the API speaks JSON only.
+handler404 = lambda request, exception=None: JsonResponse({'detail': 'Not found.'}, status=404)

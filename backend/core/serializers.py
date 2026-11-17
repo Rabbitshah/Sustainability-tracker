@@ -1,5 +1,9 @@
+from datetime import date
+
 from rest_framework import serializers
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from .models import Company, EmissionRecord
 from .models import UploadedFile
 from .conversions import CATEGORIES
@@ -12,12 +16,29 @@ class CompanySerializer(serializers.ModelSerializer):
         read_only_fields = ("owner",)
 
 
+# One record is one person's entry. 1,000,000 units is far above any real single entry,
+# and 1,000,000 x the largest factor stays well inside the co2e_impact column (max 1e8).
+MAX_VALUE = 1_000_000
+
+
 class EmissionRecordSerializer(serializers.ModelSerializer):
     class Meta:
         model = EmissionRecord
         fields = '__all__'
         read_only_fields = ("company", "co2e_impact")
         extra_kwargs = {"unit": {"required": False}}
+
+    def validate_value(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Value must be greater than 0.")
+        if value > MAX_VALUE:
+            raise serializers.ValidationError(f"Value must not exceed {MAX_VALUE:,}.")
+        return value
+
+    def validate_date(self, value):
+        if value > date.today():
+            raise serializers.ValidationError("Date cannot be in the future.")
+        return value
 
     def validate_category(self, value):
         key = value.strip().lower()
@@ -56,6 +77,14 @@ class RegisterSerializer(serializers.ModelSerializer):
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError("A user with this email already exists.")
         return value
+
+    def validate(self, attrs):
+        # Pass an unsaved user so the similarity validator can compare password to email.
+        try:
+            validate_password(attrs["password"], User(username=attrs["email"], email=attrs["email"]))
+        except DjangoValidationError as e:
+            raise serializers.ValidationError({"password": list(e.messages)})
+        return attrs
 
     def create(self, validated_data):
         email = validated_data["email"]
