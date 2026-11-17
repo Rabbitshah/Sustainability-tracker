@@ -197,9 +197,16 @@ badcsv = b"foo,bar\n1,2\n"
 body, hd = multipart({"file_type": "csv"}, "bad.csv", badcsv)
 s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
 resp = jget(t) or {}
-visible = s in (400, 422) or any(k in resp for k in ("status", "error", "processing_status"))
-check("bad CSV rejected or failure visible to user", visible, f"{s} keys={list(resp)[:8]}")
-time.sleep(2)
+up = {}
+for _ in range(15):  # the worker sets status; poll until it leaves "pending"
+    if s != 201 or "id" not in resp:
+        break
+    _, t2, _ = call("GET", f"/api/files/{resp['id']}/", token=tokA)
+    up = jget(t2) or {}
+    if up.get("status") != "pending":
+        break
+    time.sleep(1)
+check("bad CSV ends as status=failed with an error message", s in (400, 422) or (up.get("status") == "failed" and up.get("error")), f"{s} {up}")
 check("bad CSV adds no records", count(tokA) == before, f"added {count(tokA) - before}")
 
 body, hd = multipart({"file_type": "csv"}, "evil.exe", b"MZ\x90\x00", "application/octet-stream")

@@ -61,11 +61,21 @@ class EmissionRecordSerializer(serializers.ModelSerializer):
         attrs["unit"] = expected
         return attrs
 
+MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # a 5,000-row CSV is ~300 KB; 2 MB leaves room without inviting abuse
+
+
 class UploadedFileSerializer(serializers.ModelSerializer):
     class Meta:
         model = UploadedFile
         fields = '__all__'
-        read_only_fields = ("company",)
+        read_only_fields = ("company", "file_type", "status", "error", "rows_imported")
+
+    def validate_file(self, f):
+        if not f.name.lower().endswith(".csv"):
+            raise serializers.ValidationError("Only .csv files are supported.")
+        if f.size > MAX_UPLOAD_BYTES:
+            raise serializers.ValidationError("File is too large (max 2 MB).")
+        return f
 
 
 class RegisterSerializer(serializers.ModelSerializer):

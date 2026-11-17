@@ -35,6 +35,14 @@ class UploadedFile(models.Model):
     file = models.FileField(upload_to="uploads/")
     file_type = models.CharField(max_length=50, default="csv")
     uploaded_at = models.DateTimeField(auto_now_add=True)
+    PENDING, PROCESSED, FAILED = "pending", "processed", "failed"
+    status = models.CharField(
+        max_length=10,
+        choices=[(PENDING, "Pending"), (PROCESSED, "Processed"), (FAILED, "Failed")],
+        default=PENDING,
+    )
+    error = models.TextField(blank=True, default="")
+    rows_imported = models.PositiveIntegerField(default=0)
 
     def __str__(self):
         return self.file.name

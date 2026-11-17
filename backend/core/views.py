@@ -141,7 +141,7 @@ class UploadedFileViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         company = get_or_create_user_company(self.request.user)
-        instance = serializer.save(company=company)
+        instance = serializer.save(company=company, file_type="csv")
         process_uploaded_file.delay(instance.id)
 
 class KPIViewSet(viewsets.ViewSet):
