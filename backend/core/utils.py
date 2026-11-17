@@ -1,3 +1,4 @@
+import calendar
 from datetime import date, timedelta
 from django.db.models import Sum
 from .models import EmissionRecord
@@ -25,8 +26,7 @@ def generate_emission_insight(company=None):
     )
     last_month_total = last_month_qs.aggregate(Sum('co2e_impact'))['co2e_impact__sum'] or 0
     
-    # Use 30 as a standard divisor for last month
-    avg_daily_last_month = last_month_total / 30 
+    avg_daily_last_month = last_month_total / calendar.monthrange(last_month_end.year, last_month_end.month)[1]
 
     # 3. Enhanced Logic
     if last_month_total == 0:
