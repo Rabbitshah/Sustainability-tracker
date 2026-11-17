@@ -18,8 +18,9 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D11 | DONE | 25 tests in `backend/core/tests/` (conversions, auth, isolation), ~3.5 s, no Celery/Redis, no hardcoded factors. Run: `docker compose exec backend python manage.py test -v 2`. Mutation-checked (see commit msg). Smoke still 37/39. |
 | D12 | DONE | 50 tests total (~6.4 s). Added validation (POST+PATCH), CRUD, file ownership, misc endpoints, KPI grouping, ai_advice cases, PDF-with-data. C5 fixed (real days in last month). 7 mutation checks. Smoke 37/39. |
 | D13 | DONE | CSV only (server-derived read-only `file_type`), max 2 MB / 5,000 rows, UTF-8 + header check, all-or-nothing import reusing `EmissionRecordSerializer`, `UploadedFile.status/error/rows_imported` (migration 0007), idempotent task with logging. pandas and pdfplumber/pdf_parser removed. 71 tests (~9.6 s), smoke 39/39 (bad-CSV check now polls `/api/files/<id>/`). No upload UI exists (not built). Existing 33 dev upload rows show status `pending` (old rows, never re-run). |
-| D14 | NEXT | Buffer + week-2 checkpoint. FAILING items: UI pass table empty, factor sources TODO(user). |
-| D15+ | TODO | |
+| D14 | DONE (buffer day) | Frontend contract audit added to bugs.md (F4-F16, static, NOT the UI pass), 8 contract tests (79 total), no production code changed. Week-2 checkpoint: tests PASS (79), isolation PASS, UI pass NOT DONE (yours), factor sources NOT DONE (yours). See docs/week2-summary.md. |
+| D15 | BLOCKED | Gate: UI pass table in bugs.md is empty. If proceeding anyway, STATUS must say "UI pass NOT DONE: baseline unverified". Scope list from audit: F4, F10, F11, F15 + delete Community, Notifications, Goals, SetGoals, ForgotPassword, trim Settings. |
+| D16+ | TODO | |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
