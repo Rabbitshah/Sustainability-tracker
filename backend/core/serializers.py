@@ -1,6 +1,7 @@
 from datetime import date
 
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -76,7 +77,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError("A user with this email already exists.")
-        return value
+        return value.lower()
 
     def validate(self, attrs):
         # Pass an unsaved user so the similarity validator can compare password to email.
@@ -95,3 +96,10 @@ class RegisterSerializer(serializers.ModelSerializer):
             password=password,
         )
         return user
+
+
+class LoginSerializer(TokenObtainPairSerializer):
+    # Accounts are stored with a lowercase email as username, so match that at login.
+    def validate(self, attrs):
+        attrs[self.username_field] = attrs[self.username_field].strip().lower()
+        return super().validate(attrs)

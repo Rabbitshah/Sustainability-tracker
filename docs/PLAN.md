@@ -14,7 +14,7 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D7 | SKIPPED | Buffer day not used. Week-1 summary written. User's UI pass still empty. Frontend build + lint re-checked: pass. |
 | D8 | DONE | IsAuthenticated default, per-view overrides removed, company/co2e_impact/owner read-only, ai_advice never falls back to all users. Smoke 31/39 (S1, S2 fixed; I4 permission part fixed). |
 | D9 | DONE | `core/conversions.py` CATEGORIES = one table (energy, fuel, waste, transport, water, food) with unit + factor; `GET /api/categories/` feeds the frontend; unknown category/wrong unit -> 400; no 1.0 fallback; co2e recalculated on update; unit filled from category. Smoke 34/39 (C1, C2 fixed). ALL FACTORS ARE UNVERIFIED TEST DATA: TODO(user) in conversions.py. |
-| D10 | DONE | Register runs Django `validate_password` (field errors). Emission `value` must be >0 and <=1,000,000; `date` not in future. API errors stay DRF default (`{field:[msgs]}` / `{detail}`); only addition is a JSON `handler404` (unknown URLs returned HTML). Signup shows server errors. Smoke 37/39 (S3, C3 fixed). Email lowercasing NOT done (awaiting user decision). |
+| D10 | DONE | Register runs Django `validate_password` (field errors). Emission `value` must be >0 and <=1,000,000; `date` not in future. API errors stay DRF default (`{field:[msgs]}` / `{detail}`); only addition is a JSON `handler404` (unknown URLs returned HTML). Signup shows server errors. Smoke 37/39 (S3, C3 fixed). Email lowercased at register + login (`LoginSerializer` via SIMPLE_JWT `TOKEN_OBTAIN_SERIALIZER`, routes unchanged); dev DB had 0 mixed-case users. Lockfile noise discarded, `npm ci` in use. |
 | D11 | NEXT | Tests 1: calc + auth/isolation (>=10). |
 | D12+ | TODO | |
 
