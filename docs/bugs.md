@@ -9,7 +9,7 @@ Re-run the script after every fix. Goal: 39/39.
 |---|---|---|---|---|
 | S1 | Critical | A user can PATCH `company` to another user's company id. Records move into, or are planted in, the victim's data. | smoke: "cannot move record" FAIL. Serializer uses `fields = '__all__'`. | D8 (FIXED, 31/39) |
 | S2 | High | Every endpoint is open to anonymous users (`IsAuthenticatedOrReadOnly`). `ai_advice` with no company aggregates **all users'** records. | smoke: 3 anon checks FAIL. `utils.py`: `EmissionRecord.objects.all()` when company is None. | D8 (FIXED, 31/39) |
-| S3 | High | Weak passwords accepted (`"1"`). Django validators are not called in `RegisterSerializer`. | smoke FAIL | D10 |
+| S3 | High | Weak passwords accepted (`"1"`). Django validators are not called in `RegisterSerializer`. | smoke FAIL | D10 (FIXED, 37/39) |
 | S4 | High | `DEBUG=True` by default (404 page leaks URLconf). CORS allows any origin. `ALLOWED_HOSTS=*`. `SECRET_KEY` has a fallback. | smoke: DEBUG and CORS FAIL | D5 (FIXED, 26/39) |
 | S5 | Med | Upload accepts any file. `file_type` is chosen by the client. | smoke: `.exe` accepted | D13 |
 | S6 | Med | `forgot-password` sends nothing. Fake feature. | code read | D15 |
@@ -20,7 +20,7 @@ Re-run the script after every fix. Goal: 39/39.
 |---|---|---|---|---|
 | C1 | High | UI sends `Energy` and `Food`. Backend has no factor for them, so the fallback is **1.0 kg per unit**. The UI preview shows 0.82 and 0.6. Saved numbers differ from what the user saw. Energy is also saved with unit `kg`. | `Logs.tsx` `categoryToBackend` vs `conversions.py` FACTORS. Verify in the UI pass. | D9 (FIXED, 34/39) |
 | C2 | High | Editing a record does not recalculate `co2e_impact`. Client can set `co2e_impact` directly. | smoke: 2 FAIL | D9 (FIXED, 34/39) |
-| C3 | Med | No validation: negative values, future dates, unknown categories, unit not matching category. | smoke: 4 FAIL | D10 |
+| C3 | Med | No validation: negative values, future dates, unknown categories, unit not matching category. | smoke: 4 FAIL | D10 (FIXED, 37/39; category/unit part fixed in D9) |
 | C4 | Med | Bad CSV returns 201 and fails silently (exception caught, printed, `return False`). No status field. No per-row validation. | smoke FAIL; `tasks.py` | D13 |
 | C5 | Low | `ai_advice` divides last month by 30 for every month. | `utils.py` | D18 |
 
