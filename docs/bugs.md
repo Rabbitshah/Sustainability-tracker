@@ -22,7 +22,7 @@ Re-run the script after every fix. Goal: 39/39.
 | C2 | High | Editing a record does not recalculate `co2e_impact`. Client can set `co2e_impact` directly. | smoke: 2 FAIL | D9 (FIXED, 34/39) |
 | C3 | Med | No validation: negative values, future dates, unknown categories, unit not matching category. | smoke: 4 FAIL | D10 (FIXED, 37/39; category/unit part fixed in D9) |
 | C4 | Med | Bad CSV returns 201 and fails silently (exception caught, printed, `return False`). No status field. No per-row validation. | smoke FAIL; `tasks.py` | D13 |
-| C5 | Low | `ai_advice` divides last month by 30 for every month. | `utils.py` | D18 |
+| C5 | Low | `ai_advice` divides last month by 30 for every month. | `utils.py` | D12 (FIXED: real days in last month) |
 
 ## Infra
 | ID | Sev | Problem | Fix |
