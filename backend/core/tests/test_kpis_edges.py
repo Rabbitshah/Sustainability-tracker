@@ -174,14 +174,3 @@ class ComparisonEndpointTests(TestCase):
         d = other.get("/api/kpis/comparison/").data
         self.assertEqual(d["last_month_days_logged"], 0)
         self.assertFalse(d["comparable"])
-
-
-class ReportWithDataTests(TestCase):
-    def test_report_with_records_returns_a_pdf_attachment(self):
-        user = make_user("pdf@example.com")
-        add(user, date(2026, 2, 10), "12.5")
-        add(user, date.today(), "3")
-        r = client_for(user).get("/api/kpis/download_report/")
-        self.assertEqual(r.status_code, 200)
-        self.assertEqual(r["Content-Type"], "application/pdf")
-        self.assertTrue(b"".join(r.streaming_content).startswith(b"%PDF"))

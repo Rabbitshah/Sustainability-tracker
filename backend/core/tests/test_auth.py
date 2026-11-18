@@ -67,8 +67,7 @@ class AnonymousAccessTests(TestCase):
     def test_anonymous_requests_to_protected_endpoints_return_401(self):
         c = APIClient()
         for path in ("/api/emissions/", "/api/files/", "/api/companies/", "/api/kpis/total/",
-                     "/api/kpis/category/", "/api/kpis/monthly/", "/api/kpis/ai_advice/", "/api/kpis/comparison/",
-                     "/api/kpis/download_report/"):
+                     "/api/kpis/category/", "/api/kpis/monthly/", "/api/kpis/ai_advice/", "/api/kpis/comparison/"):
             with self.subTest(path=path):
                 self.assertEqual(c.get(path).status_code, 401)
 

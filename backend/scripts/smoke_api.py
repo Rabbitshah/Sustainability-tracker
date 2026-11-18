@@ -172,11 +172,9 @@ if rid:
     check("client cannot move record to another user's company", count(tokB) == 0, f"B now sees {count(tokB)}")
 
 # ---------- KPIs + report ----------
-for p in ("total", "category", "monthly", "ai_advice"):
+for p in ("total", "category", "monthly", "ai_advice", "comparison"):
     s, t, _ = call("GET", f"/api/kpis/{p}/", token=tokA)
     check(f"A GET /kpis/{p}/ -> 200", s == 200, f"{s} {t[:120]!r}")
-s, t, _ = call("GET", "/api/kpis/download_report/", token=tokA)
-check("PDF report -> 200 + %PDF", s == 200 and t[:4] == b"%PDF", f"{s} {t[:60]!r}")
 
 # ---------- CSV upload ----------
 before = count(tokA)

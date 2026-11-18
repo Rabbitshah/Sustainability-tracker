@@ -2,7 +2,6 @@ import calendar
 from datetime import date, timedelta
 from django.db.models import Sum
 from .models import EmissionRecord
-from django.http import FileResponse
 
 NO_DATA_MESSAGE = "Log some activity to see insights."
 # A month-over-month percentage on a handful of logged days is noise, so require this many distinct days.

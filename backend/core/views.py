@@ -6,11 +6,9 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework import status
 from django.db.models import Sum
 from django.db.models.functions import TruncMonth
-from django.http import FileResponse
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .utils import generate_emission_insight, month_comparison
-from .reports import generate_pdf_report 
 from .models import Company, EmissionRecord, UploadedFile
 from .serializers import (
     CompanySerializer,
@@ -73,16 +71,6 @@ class CompanyViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
-
-    @action(detail=True, methods=['get'])
-    def download_report(self, request, pk=None):
-        company = self.get_object()
-        pdf_buffer = generate_pdf_report(company)
-        return FileResponse(
-            pdf_buffer, 
-            as_attachment=True, 
-            filename=f"Sustainability_Report_{company.name}.pdf"
-        )
 
 class EmissionRecordViewSet(viewsets.ModelViewSet):
     queryset = EmissionRecord.objects.none()
@@ -188,16 +176,3 @@ class KPIViewSet(viewsets.ViewSet):
         company = self._user_company(request)
         insight = generate_emission_insight(company=company)
         return Response(insight)
-
-    @action(detail=False, methods=['get'])
-    def download_report(self, request):
-        company = self._user_company(request)
-        if not company:
-            return Response({"detail": "No company profile found."}, status=status.HTTP_404_NOT_FOUND)
-
-        pdf_buffer = generate_pdf_report(company)
-        return FileResponse(
-            pdf_buffer,
-            as_attachment=True,
-            filename=f"Sustainability_Report_{company.name}.pdf",
-        )

@@ -1,6 +1,3 @@
-import re
-import zlib
-from base64 import a85decode
 from decimal import Decimal
 
 from django.test import TestCase
@@ -13,18 +10,6 @@ from .helpers import CAT, UNIT, client_for, last_month_day, make_user, post_reco
 def rows(response):
     data = response.data
     return data["results"] if isinstance(data, dict) and "results" in data else data
-
-
-def pdf_text(content):
-    """Decode reportlab's ASCII85+Flate streams so we can search the text drawn on the page."""
-    out = b""
-    for m in re.finditer(rb"stream\r?\n(.*?)endstream", content, re.S):
-        raw = m.group(1).strip()
-        try:
-            out += zlib.decompress(a85decode(raw[:-2])) if raw.endswith(b"~>") else raw
-        except Exception:
-            out += raw
-    return out.decode("latin-1")
 
 
 class IsolationTestBase(TestCase):
@@ -98,21 +83,10 @@ class KpiIsolationTests(IsolationTestBase):
         self.assertEqual(sum(Decimal(str(d["value"])) for d in data), self.b_total)
 
 
-class InsightAndReportIsolationTests(IsolationTestBase):
+class InsightIsolationTests(IsolationTestBase):
     def test_ai_advice_for_b_is_not_influenced_by_a_data(self):
         post_record(self.a, "100", when=last_month_day())
         a_msg = self.a.get("/api/kpis/ai_advice/").data["message"]
         b_msg = self.b.get("/api/kpis/ai_advice/").data["message"]
         self.assertIn("too few logged days (1)", a_msg)  # control: A's own last-month entry is counted
         self.assertEqual(b_msg, NO_DATA_MESSAGE)     # B has none of A's data
-
-    def test_report_download_is_scoped_to_the_caller(self):
-        r = self.b.get("/api/kpis/download_report/")
-        self.assertEqual(r.status_code, 200)
-        content = b"".join(r.streaming_content)
-        self.assertTrue(content.startswith(b"%PDF"))
-        self.assertIn("b's Company", r["Content-Disposition"])
-        a_total = f"{EmissionRecord.objects.get(pk=self.rec['id']).co2e_impact:.2f}"
-        text = pdf_text(content)
-        self.assertIn("Total Carbon Footprint: 0.00", text)
-        self.assertNotIn(a_total, text)
