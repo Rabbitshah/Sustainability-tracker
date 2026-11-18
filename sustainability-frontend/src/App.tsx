@@ -14,7 +14,6 @@ import Reports from "./pages/Reports";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Landing from "./pages/Landing";
-import AIInsights from "./pages/AIInsights";
 import NotFound from "./pages/NotFound";
 
 const ProtectedRoute = () =>
@@ -50,7 +49,6 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/logs" element={<Logs />} />
             <Route path="/reports" element={<Reports />} />
-            <Route path="/ai-insights" element={<AIInsights />} />
           </Route>
         </Route>
 
