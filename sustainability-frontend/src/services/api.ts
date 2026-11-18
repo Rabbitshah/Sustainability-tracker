@@ -6,9 +6,11 @@ import {
   saveAccessToken,
 } from "./auth";
 
-export const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api",
-});
+// Set VITE_API_URL at build time for deployment (see .env.example). Dev default below.
+export const API_URL: string =
+  import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api";
+
+export const api = axios.create({ baseURL: API_URL });
 
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
@@ -29,10 +31,7 @@ const refreshAccessToken = () => {
     refreshing = (async () => {
       const refresh = getRefreshToken();
       if (!refresh) throw new Error("No refresh token");
-      const response = await axios.post(
-        "http://127.0.0.1:8000/api/auth/refresh/",
-        { refresh },
-      );
+      const response = await axios.post(`${API_URL}/auth/refresh/`, { refresh });
       const access = response.data?.access;
       if (!access) throw new Error("Refresh response missing access token");
       saveAccessToken(access);
