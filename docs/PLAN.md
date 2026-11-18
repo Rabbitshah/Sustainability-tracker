@@ -19,14 +19,17 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D12 | DONE | 50 tests total (~6.4 s). Added validation (POST+PATCH), CRUD, file ownership, misc endpoints, KPI grouping, ai_advice cases, PDF-with-data. C5 fixed (real days in last month). 7 mutation checks. Smoke 37/39. |
 | D13 | DONE | CSV only (server-derived read-only `file_type`), max 2 MB / 5,000 rows, UTF-8 + header check, all-or-nothing import reusing `EmissionRecordSerializer`, `UploadedFile.status/error/rows_imported` (migration 0007), idempotent task with logging. pandas and pdfplumber/pdf_parser removed. 71 tests (~9.6 s), smoke 39/39 (bad-CSV check now polls `/api/files/<id>/`). No upload UI exists (not built). Existing 33 dev upload rows show status `pending` (old rows, never re-run). |
 | D14 | DONE (buffer day) | Frontend contract audit added to bugs.md (F4-F16, static, NOT the UI pass), 8 contract tests (79 total), no production code changed. Week-2 checkpoint: tests PASS (79), isolation PASS, UI pass NOT DONE (yours), factor sources NOT DONE (yours). See docs/week2-summary.md. |
-| D15 | BLOCKED | Gate: UI pass table in bugs.md is empty. If proceeding anyway, STATUS must say "UI pass NOT DONE: baseline unverified". Scope list from audit: F4, F10, F11, F15 + delete Community, Notifications, Goals, SetGoals, ForgotPassword, trim Settings. |
+| D15 | IN PROGRESS | Gate released by user 2026-11-18. UI pass moved to D21 (baseline pages are being rewritten). Scope: F4 fix, error boundary, delete fake pages/Settings/forgot-password (backend too). |
 | D16+ | TODO | |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
 - Hardening rank: secrets > auth > tests > validation > Postgres+Docker > CI > deploy > docs. No perf work.
-- AI: `ai_advice` already exists as rule-based on real data. Recommendation: skip LLM. Decide at D18. Never claim "ML".
-- Delete fake features: Community, Notifications, Goals, SetGoals, Settings 2FA/privacy, forgot-password (fake).
+- AI (decided 2026-11-18): rule-based advice only for v1, labelled "Rule-based insight". No LLM, no fake chat. D19 and D20 SKIPPED. Never claim "ML".
+- Delete fake features (decided 2026-11-18): Community, Notifications, Goals, SetGoals, ForgotPassword page, whole Settings page (F15). Logout stays in topbar/sidebar. Backend forgot-password endpoint, its tests and its smoke check are deleted too (S6).
+- UI pass moves from D2/D14 to D21, done by the user on the rebuilt pages.
+- HARD GATES: no deploy (D24) until the user fills the D21 UI acceptance pass; no README emission-factors section (D26) and no v1.0 tag (D27) until the user finishes factor sources (`TODO(user)` in `conversions.py`).
+- Product rules: `value` is always an activity QUANTITY (the server multiplies by the factor). Transport = "car km (average)": no Bike/Walk/Metro modes. `value` must stay > 0; the UI blocks 0 with a message.
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
 ## NOT doing
@@ -52,27 +55,27 @@ Week 2 Correct and tested
 - D14 Buffer + checkpoint + summary.
 
 Week 3 Real frontend
-- D15 Delete fake pages/routes, trim Settings (F2, S6). Done: build passes, no dead links.
-- D16 Frontend auth: refresh/redirect, logout, real route guard (F1). Done: expired token never blank screen.
-- D17 Loading/error/empty states (F3). Done: backend killed -> friendly error.
-- D18 DECISION: LLM or not. If not: fix C5, label advice as rule-based.
-- D19 (only if LLM) wiring, timeout, daily cache, fallback.
-- D20 AIInsights page reads endpoint, no hardcoded data, no fake chat.
-- D21 Buffer + deploy go/no-go + summary.
+- D15 Delete fake pages (Community, Notifications, Goals, SetGoals, ForgotPassword, Settings) + routes/links, F4 fix (decimals are strings), top-level error boundary, remove backend forgot-password (S6). Done: build/lint/tests green, smoke 38/38.
+- D16 Logs rewrite driven by /api/categories/ (F5, F10, F12, F13); fix the Dashboard add-log form (F6).
+- D17 Auth + error handling (F7, F8, F9 with VITE_API_URL), loading/error/empty states (F1, F3).
+- D18 Honest Dashboard and AIInsights: remove fake metrics (F11), AIInsights shows only the real rule-based advice labelled "Rule-based insight" (F14).
+- D19 SKIPPED (no LLM).
+- D20 SKIPPED (no LLM).
+- D21 Buffer + deploy go/no-go + USER UI acceptance pass (fills the table in bugs.md) + summary.
 
 Week 4 Ship
 - D22 GitHub Actions: backend tests + frontend lint/build green.
 - D23 Prod containers (gunicorn, built frontend).
-- D24 Deploy backend + Postgres (verify free tiers first, do not trust memory).
+- D24 Deploy backend + Postgres (verify free tiers first, do not trust memory). GATE: user's D21 UI acceptance pass must be filled first.
 - D25 Deploy frontend, CORS, demo user. Done: live register->log->dashboard.
-- D26 README + screenshots/GIF + architecture diagram.
-- D27 Repo polish, smoke test, tag v1.0, resume bullets.
+- D26 README + screenshots/GIF + architecture diagram. GATE: no emission-factors section until the user's factor sources are done.
+- D27 Repo polish, smoke test, tag v1.0, resume bullets. GATE: no v1.0 tag until the user's factor sources are done.
 - D28 Buffer + final summary.
 
 ## Cut rules
 - End W1: if D1-5 not done, move Postgres to deploy week.
 - End W2: if <20 tests or no isolation, cut D13 upload.
-- End W3: if AI not working, ship rule-based advice labeled as such.
+- End W3: AI is rule-based by decision; nothing to cut.
 - End W4: live URL or nothing. Never cut: secrets, auth, tests, deploy.
 - Jarvis rule: skipped day shifts everything; never squeeze. Two missed days in a week triggers that week's cut.
 
