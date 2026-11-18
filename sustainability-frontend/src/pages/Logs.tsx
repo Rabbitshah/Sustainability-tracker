@@ -5,8 +5,9 @@ import {
   type CategoryInfo,
   type EmissionRecord,
 } from "../services/emissions";
+import { localIsoDate } from "../services/localDate";
 
-const todayIso = () => new Date().toISOString().split("T")[0];
+const todayIso = () => localIsoDate();
 
 const formatDate = (isoDate: string) =>
   new Date(`${isoDate}T00:00:00`).toLocaleDateString(undefined, {

@@ -20,6 +20,7 @@ import {
 } from "recharts";
 import { api } from "../services/api";
 import { emissionsApi, type EmissionRecord } from "../services/emissions";
+import { localIsoDate } from "../services/localDate";
 
 const IMPACT_COLORS = ["#22c55e", "#16a34a", "#15803d", "#86efac"];
 const FILTER_CATEGORIES = ["Transport", "Energy", "Food", "Waste"];
@@ -239,7 +240,7 @@ export default function Reports() {
       });
       downloadBlob(
         blob,
-        `sustainability-report-${new Date().toISOString().split("T")[0]}.csv`,
+        `sustainability-report-${localIsoDate()}.csv`,
       );
     } finally {
       setIsExportingCsv(false);

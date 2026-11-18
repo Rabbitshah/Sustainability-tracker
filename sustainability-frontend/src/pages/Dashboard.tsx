@@ -17,6 +17,7 @@ import {
   type EmissionRecord,
 } from "../services/emissions";
 import { api } from "../services/api";
+import { localIsoDate } from "../services/localDate";
 
 type AdviceResponse = {
   status?: string;
@@ -52,7 +53,7 @@ const categoryBadge: Record<string, string> = {
   waste: "bg-emerald-100 text-emerald-700",
 };
 
-const toISODate = (date: Date) => date.toISOString().split("T")[0];
+const toISODate = localIsoDate;
 
 const formatPercentDelta = (value: number) => {
   if (!Number.isFinite(value)) return "0%";
