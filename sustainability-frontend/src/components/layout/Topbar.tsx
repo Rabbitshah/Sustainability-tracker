@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Bell,
   ChevronDown,
   LogOut,
   Search,
-  Settings,
   UserCircle2,
 } from "lucide-react";
 
@@ -43,13 +41,6 @@ export default function Topbar() {
           />
         </div>
 
-        <button
-          onClick={() => navigate("/notifications")}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-gray-700 transition-colors hover:bg-gray-50"
-        >
-          <Bell className="h-5 w-5" />
-        </button>
-
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setMenuOpen((prev) => !prev)}
@@ -63,16 +54,6 @@ export default function Topbar() {
 
           {menuOpen && (
             <div className="absolute right-0 z-20 mt-2 w-44 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  navigate("/settings");
-                }}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-gray-50"
-              >
-                <Settings className="h-4 w-4" />
-                Settings
-              </button>
               <button
                 onClick={handleSignOut}
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"

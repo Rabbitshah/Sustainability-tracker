@@ -10,14 +10,8 @@ import Topbar from "./components/layout/Topbar";
 import Dashboard from "./pages/Dashboard";
 import Logs from "./pages/Logs";
 import Reports from "./pages/Reports";
-import Settings from "./pages/Settings";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import Goals from "./pages/Goals";
-import SetGoals from "./pages/SetGoals";
-import Community from "./pages/Community";
-import Notifications from "./pages/Notifications";
 import Landing from "./pages/Landing";
 import AIInsights from "./pages/AIInsights";
 
@@ -47,22 +41,16 @@ export default function App() {
         {/* Public Routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/landing" element={<Landing />} />
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/set-goals" element={<SetGoals />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Navigate to="/dashboard" />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/logs" element={<Logs />} />
             <Route path="/reports" element={<Reports />} />
-            <Route path="/goals" element={<Goals />} />
-            <Route path="/community" element={<Community />} />
-            <Route path="/notifications" element={<Notifications />} />
             <Route path="/ai-insights" element={<AIInsights />} />
-            <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
       </Routes>

@@ -2,9 +2,6 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   FileText,
-  Target,
-  Users,
-  Bell,
   LogOut,
 } from "lucide-react";
 
@@ -12,9 +9,6 @@ const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/logs", label: "Logs", icon: FileText },
   { to: "/reports", label: "Reports", icon: FileText },
-  { to: "/goals", label: "Goals", icon: Target },
-  { to: "/notifications", label: "Notifications", icon: Bell },
-  { to: "/community", label: "Community", icon: Users },
 ];
 
 export default function Sidebar() {
@@ -68,15 +62,6 @@ export default function Sidebar() {
       </nav>
 
       <div className="mt-6 space-y-3 border-t border-slate-100 pt-6">
-        <button
-          onClick={() => navigate("/community")}
-          className="flex w-full items-center gap-2 text-left text-sm text-gray-600 transition-colors hover:text-gray-900"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 font-bold">
-            ?
-          </span>
-          Help & Support
-        </button>
         <button
           onClick={handleLogout}
           className="flex w-full items-center gap-2 text-left text-sm text-red-600 transition-colors hover:text-red-700"
