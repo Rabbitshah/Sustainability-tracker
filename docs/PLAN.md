@@ -21,8 +21,9 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D14 | DONE (buffer day) | Frontend contract audit added to bugs.md (F4-F16, static, NOT the UI pass), 8 contract tests (79 total), no production code changed. Week-2 checkpoint: tests PASS (79), isolation PASS, UI pass NOT DONE (yours), factor sources NOT DONE (yours). See docs/week2-summary.md. |
 | D15 | DONE | UI pass moved to D21 (baseline pages are being rewritten). F4 fixed in `emissionsApi`; top-level error boundary; deleted Community, Notifications, Goals, SetGoals, Settings, ForgotPassword (+ routes/links) and backend forgot-password (S6). 79 tests OK, smoke 38/38, build+lint pass. |
 | D16 | DONE | Backend `label` in CATEGORIES and /api/categories/ (80 tests). Logs rewritten from the API (quantity + unit + live estimate, inline errors, loading/empty/error states). Dashboard add-log form removed, link to /logs, API labels in donut/table. Browser walkthrough: all 6 categories saved, preview = stored co2e at 2 dp, 0/empty/negative/1,000,001/future date all show inline errors. F5, F6, F12 fixed; F10, F13 partial (Reports still open). New: F17 time zone, F18 sort. Deleted AddLogForm, Modal. |
-| D17 | IN PROGRESS | Server date rule (UTC+1), local-date frontend, shared token refresh + real route guard, error states, Login messages, PDF button removed, VITE_API_URL, not-found route, topbar search removed, error-boundary check. |
-| D18+ | TODO | |
+| D17 | DONE | Server accepts date <= UTC today+1 (80 tests, boundary mutation-checked); frontend uses the local date; one shared token refresh, redirect to /login on failure, guard checks the JWT pair (`isAuthenticated` removed); Dashboard/Reports error + Retry, real Login messages, PDF button deleted; `VITE_API_URL` + `.env.example`; not-found route; Topbar search deleted. Browser walkthrough a-g all PASS (see bugs.md). F1, F3, F7, F8, F9, F16, F17 fixed. |
+| D18 | NEXT | Honest Dashboard + AIInsights (F11, F14, F18), Reports (F10, F13), login/signup fake buttons (F19), orphan files. |
+| D19+ | D19, D20 SKIPPED (no LLM); D21 buffer + user visual check |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
