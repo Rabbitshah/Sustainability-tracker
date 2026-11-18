@@ -176,10 +176,6 @@ export default function Signup() {
               Log in
             </Link>
           </p>
-
-          <p className="mt-6 text-center text-xs text-zinc-400">
-            © 2024 EcoTrack Sustainability. All rights reserved.
-          </p>
         </div>
       </div>
     </div>
