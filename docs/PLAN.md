@@ -23,7 +23,8 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D16 | DONE | Backend `label` in CATEGORIES and /api/categories/ (80 tests). Logs rewritten from the API (quantity + unit + live estimate, inline errors, loading/empty/error states). Dashboard add-log form removed, link to /logs, API labels in donut/table. Browser walkthrough: all 6 categories saved, preview = stored co2e at 2 dp, 0/empty/negative/1,000,001/future date all show inline errors. F5, F6, F12 fixed; F10, F13 partial (Reports still open). New: F17 time zone, F18 sort. Deleted AddLogForm, Modal. |
 | D17 | DONE | Server accepts date <= UTC today+1 (80 tests, boundary mutation-checked); frontend uses the local date; one shared token refresh, redirect to /login on failure, guard checks the JWT pair (`isAuthenticated` removed); Dashboard/Reports error + Retry, real Login messages, PDF button deleted; `VITE_API_URL` + `.env.example`; not-found route; Topbar search deleted. Browser walkthrough a-g all PASS (see bugs.md). F1, F3, F7, F8, F9, F16, F17 fixed. |
 | D18 | DONE | Insight text audited (only figures from the user's records; empty account gets one sentence, no numbers), API ordering date desc + id desc (F18), PDF label "Rule-based insight". Dashboard: real data only, empty state, Rule-based insight card; AIInsights page+route deleted; Login/Signup fake buttons/claims removed (F19); orphan files deleted. 83 tests, smoke 38/38, 3 mutation checks. F11 partial (Reports open), F14, F18, F19 fixed. |
-| D19 | NEXT | Reports: invented names, "-" sign, fake water-saved/waste-diversion, lowercase keys, filters, CSV (F10, F11, F13). |
+| D19 | IN PROGRESS | Part 1 Reports honesty (F10, F11, F13). Part 2: 7-day month-over-month rule (server), download_report + reportlab removed, Signup footer. |
+| D20 | TODO | Factor-sourcing day (user + Claude). No code before sources are agreed. |
 | D19+ | D19, D20 SKIPPED (no LLM); D21 buffer + user visual check |
 
 ## Decisions
@@ -38,6 +39,11 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - Category display labels come from the backend: `label` in `CATEGORIES`, returned by `GET /api/categories/`. The frontend keeps no label map.
 - Topbar search box (does nothing) is deleted in D17 together with a catch-all "not found" route.
 - No test tokens left in /tmp or in files.
+- Percentages on tiny bases are noise (decided 2026-11-19). Remove "% vs yesterday" from the Dashboard. Month-over-month percentages (Dashboard cards AND the insight) are shown ONLY if last month has entries on at least 7 distinct days. Otherwise no percentage, and the insight says "Last month has too few logged days (N) to compare fairly. Keep logging." (N = distinct logged days last month).
+- The SERVER decides whether the comparison is valid and returns it in /kpis/ (additive fields, e.g. `last_month_days_logged` and a boolean). The frontend does not recompute it.
+- The `download_report` endpoint, its URL, its tests and the reportlab dependency are DELETED. Reports has CSV export.
+- Signup footer: remove the year.
+- D20 is the factor-sourcing day (user and Claude, in chat). `conversions.py` factors are not touched before then.
 - D18 is split (decided 2026-11-19): D18 = Dashboard honesty, insight text, AIInsights page deleted, F18, F19, orphan files. D19 = Reports (F10, F11, F13, F14 as it applies to Reports). D20 skipped (no LLM). Week 3 now ends at D21.
 - Dashboard: delete eco score, "Daily Goal Met", the fixed 12 kg goal and every invented number. No replacement goal feature. "AI Personal Insight" becomes "Rule-based insight" and shows only the real `/kpis/ai_advice/` text; with no data one plain sentence, no numbers.
 - AIInsights page, its route and its sidebar item are deleted; the Dashboard insight card is the only place the insight shows.
