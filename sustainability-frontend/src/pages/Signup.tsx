@@ -167,19 +167,6 @@ export default function Signup() {
             </button>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-zinc-400">
-            <div className="h-px flex-1 bg-zinc-200" />
-            Or continue with
-            <div className="h-px flex-1 bg-zinc-200" />
-          </div>
-
-          <button
-            type="button"
-            className="w-full rounded-xl border border-zinc-300 bg-white py-2.5 font-medium text-zinc-800 transition hover:bg-zinc-50"
-          >
-            Sign up with Google
-          </button>
-
           <p className="mt-5 text-center text-sm text-zinc-500">
             Already have an account?
             <Link
@@ -188,17 +175,6 @@ export default function Signup() {
             >
               Log in
             </Link>
-          </p>
-
-          <p className="mt-5 text-center text-[11px] text-zinc-400 uppercase tracking-wide">
-            By creating an account, you agree to our
-            <button type="button" className="mx-1 underline">
-              Terms of Service
-            </button>
-            and
-            <button type="button" className="ml-1 underline">
-              Privacy Policy
-            </button>
           </p>
 
           <p className="mt-6 text-center text-xs text-zinc-400">

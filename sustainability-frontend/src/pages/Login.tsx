@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Leaf, CircleHelp } from "lucide-react";
+import { Leaf } from "lucide-react";
 import { api } from "../services/api";
 import { saveTokens } from "../services/auth";
 import { isNetworkError } from "../services/errors";
@@ -51,10 +51,6 @@ export default function Login() {
               Sustainability Tracker
             </span>
           </div>
-
-          <button className="rounded-lg bg-green-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-600">
-            Support
-          </button>
         </div>
       </header>
 
@@ -127,39 +123,8 @@ export default function Login() {
               {loading ? "Logging in..." : "Login to Dashboard"}
             </button>
           </form>
-
-          <div className="my-6 flex items-center gap-3 text-xs text-zinc-400">
-            <div className="h-px flex-1 bg-zinc-200" />
-            OR CONTINUE WITH
-            <div className="h-px flex-1 bg-zinc-200" />
-          </div>
-
-          <button
-            type="button"
-            className="w-full rounded-xl border border-zinc-300 bg-white py-2.5 font-medium text-zinc-800 transition hover:bg-zinc-50"
-          >
-            Continue with Google
-          </button>
-
-          <p className="mt-6 text-center text-xs text-zinc-500">
-            By continuing, you agree to our
-            <button type="button" className="mx-1 underline">
-              Terms of Service
-            </button>
-            and
-            <button type="button" className="ml-1 underline">
-              Privacy Policy
-            </button>
-            .
-          </p>
         </div>
       </div>
-
-      <footer className="border-t border-zinc-200 bg-zinc-50 py-4">
-        <p className="mx-auto flex max-w-6xl items-center justify-center gap-2 text-sm text-green-700">
-          <CircleHelp size={14} /> Helping 12,000+ people track their footprint
-        </p>
-      </footer>
     </div>
   );
 }
