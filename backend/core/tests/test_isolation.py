@@ -6,6 +6,7 @@ from decimal import Decimal
 from django.test import TestCase
 
 from core.models import Company, EmissionRecord
+from core.utils import NO_DATA_MESSAGE
 from .helpers import CAT, UNIT, client_for, last_month_day, make_user, post_record
 
 
@@ -102,8 +103,8 @@ class InsightAndReportIsolationTests(IsolationTestBase):
         post_record(self.a, "100", when=last_month_day())
         a_msg = self.a.get("/api/kpis/ai_advice/").data["message"]
         b_msg = self.b.get("/api/kpis/ai_advice/").data["message"]
-        self.assertNotIn("Welcome", a_msg)  # control: A's last-month data does change A's advice
-        self.assertIn("Welcome", b_msg)     # B has no history, so no comparison
+        self.assertIn("kg CO2e per day", a_msg)  # control: A's last-month data does change A's advice
+        self.assertEqual(b_msg, NO_DATA_MESSAGE)     # B has none of A's data
 
     def test_report_download_is_scoped_to_the_caller(self):
         r = self.b.get("/api/kpis/download_report/")

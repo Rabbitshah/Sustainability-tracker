@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
@@ -6,6 +7,7 @@ from django.test import TestCase
 
 from core.conversions import CATEGORIES
 from core.models import Company, EmissionRecord
+from core.utils import NO_DATA_MESSAGE, NO_HISTORY_MESSAGE
 from .helpers import client_for, make_user
 
 # core.utils asks date.today() for "now". Freezing it makes the month maths exact on any run date.
@@ -57,33 +59,54 @@ class AiAdviceTests(TestCase):
     def advice(self):
         return self.c.get("/api/kpis/ai_advice/").data
 
-    def test_no_data_returns_the_welcome_message(self):
-        self.assertIn("Welcome", self.advice()["message"])
+    def test_no_data_returns_one_plain_sentence_without_numbers(self):
+        a = self.advice()
+        self.assertEqual(a["message"], NO_DATA_MESSAGE)
+        self.assertFalse(re.search(r"\d", a["message"]))
 
-    def test_only_this_month_data_has_nothing_to_compare_so_welcome(self):
+    def test_only_this_month_data_says_there_is_nothing_to_compare_without_numbers(self):
         add(self.user, date(2026, 3, 10), "100")
-        self.assertIn("Welcome", self.advice()["message"])
+        a = self.advice()
+        self.assertEqual(a["message"], NO_HISTORY_MESSAGE)
+        self.assertFalse(re.search(r"\d", a["message"]))
 
-    def test_higher_daily_rate_than_last_month_warns(self):
+    def test_higher_daily_rate_than_last_month_warns_with_figures_from_the_data(self):
         add(self.user, date(2026, 2, 10), "280")   # last month: 10 kg/day over 28 days
         add(self.user, date(2026, 3, 10), "300")   # this month: 20 kg/day over 15 days
         a = self.advice()
         self.assertEqual(a["status"], "warning")
-        self.assertIn("up by", a["message"])
+        self.assertIn("100.0% higher", a["message"])
+        self.assertIn("20.00 vs 10.00 kg CO2e per day", a["message"])
 
-    def test_lower_daily_rate_than_last_month_reports_a_reduction(self):
+    def test_lower_daily_rate_than_last_month_reports_the_reduction_neutrally(self):
         add(self.user, date(2026, 2, 10), "280")   # 10 kg/day
         add(self.user, date(2026, 3, 10), "15")    # 1 kg/day
         a = self.advice()
         self.assertEqual(a["status"], "success")
-        self.assertIn("lower", a["message"])
+        self.assertIn("90.0% lower", a["message"])
+        self.assertIn("1.00 vs 10.00 kg CO2e per day", a["message"])
+
+    def test_equal_daily_rate_says_the_same(self):
+        add(self.user, date(2026, 2, 10), "280")   # 10 kg/day
+        add(self.user, date(2026, 3, 10), "150")   # 10 kg/day over 15 days
+        self.assertIn("the same as last month", self.advice()["message"])
+
+    def test_insight_text_makes_no_claim_beyond_the_users_own_numbers(self):
+        # Invented advice/claims used to be in this text (electricity tip, praise).
+        add(self.user, date(2026, 2, 10), "280")
+        for this_month in ("300", "15", "150"):
+            EmissionRecord.objects.filter(date__year=2026, date__month=3).delete()
+            add(self.user, date(2026, 3, 10), this_month)
+            msg = self.advice()["message"].lower()
+            for banned in ("electricity", "tree", "average person", "great", "difference", "!"):
+                self.assertNotIn(banned, msg)
 
     def test_last_month_average_uses_the_real_number_of_days_in_that_month(self):
         # February 2026 has 28 days: 280 / 28 = 10 kg/day. This month: 157.5 / 15 = 10.5 kg/day.
-        # Correct: up 5.0%. Dividing February by 30 would give 9.33 kg/day and "up by 12.5%".
+        # Correct: 5.0% higher. Dividing February by 30 would give 9.33 kg/day and "12.5% higher".
         add(self.user, date(2026, 2, 10), "280")
         add(self.user, date(2026, 3, 10), "157.5")
-        self.assertIn("up by 5.0%", self.advice()["message"])
+        self.assertIn("5.0% higher", self.advice()["message"])
 
 
 class ReportWithDataTests(TestCase):

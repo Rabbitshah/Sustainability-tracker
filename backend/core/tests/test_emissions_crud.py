@@ -54,3 +54,18 @@ class EmissionCrudTests(TestCase):
         listing = self.c.get("/api/emissions/").data
         self.assertEqual([r["id"] for r in listing], [mine.data["id"]])
         self.assertTrue(all(set(r) == EXPECTED_FIELDS for r in listing))
+
+
+class EmissionOrderingTests(TestCase):
+    def test_list_is_newest_date_first_then_highest_id_first(self):
+        from datetime import date
+        from core.models import Company
+        user = make_user("order@example.com")
+        company = Company.objects.get(owner=user)
+        make = lambda d: EmissionRecord.objects.create(
+            company=company, date=d, category=CAT, value=Decimal("1"), unit=UNIT, co2e_impact=Decimal("1"))
+        # inserted out of order on purpose; two records share the newest day
+        older, newest_a, middle, newest_b = (make(date(2026, 1, 1)), make(date(2026, 3, 1)),
+                                             make(date(2026, 2, 1)), make(date(2026, 3, 1)))
+        ids = [r["id"] for r in client_for(user).get("/api/emissions/").data]
+        self.assertEqual(ids, [newest_b.id, newest_a.id, middle.id, older.id])

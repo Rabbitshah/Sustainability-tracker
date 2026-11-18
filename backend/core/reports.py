@@ -32,7 +32,7 @@ def generate_pdf_report(company):
     insight = generate_emission_insight(company=company)
     p.rect(95, height - 210, 410, 50, fill=0)
     p.setFont("Helvetica-Oblique", 11)
-    p.drawString(105, height - 180, "AI Analysis & Advice:")
+    p.drawString(105, height - 180, "Rule-based insight:")
     p.drawString(105, height - 200, f"\"{insight['message']}\"")
 
     # 4. Data Table Header

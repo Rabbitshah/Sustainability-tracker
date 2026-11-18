@@ -4,6 +4,10 @@ from django.db.models import Sum
 from .models import EmissionRecord
 from django.http import FileResponse
 
+NO_DATA_MESSAGE = "Log some activity to see insights."
+NO_HISTORY_MESSAGE = "There are no entries from last month yet, so there is nothing to compare. Keep logging."
+
+
 def generate_emission_insight(company=None):
     today = date.today()
 
@@ -28,23 +32,26 @@ def generate_emission_insight(company=None):
     
     avg_daily_last_month = last_month_total / calendar.monthrange(last_month_end.year, last_month_end.month)[1]
 
-    # 3. Enhanced Logic
+    # Every number below comes from the user's own records.
+    if not base_queryset.exists():
+        return {"status": "info", "message": NO_DATA_MESSAGE}
     if last_month_total == 0:
-        return {
-            "status": "success",
-            "message": "Welcome! Keep logging your activities to see a month-over-month comparison."
-        }
+        return {"status": "info", "message": NO_HISTORY_MESSAGE}
 
-    # Compare daily averages for a "Fair" comparison
+    # Compare daily averages so a partly finished month is not unfair.
+    figures = f"({avg_daily_this_month:.2f} vs {avg_daily_last_month:.2f} kg CO2e per day)"
+    if avg_daily_this_month == avg_daily_last_month:
+        return {
+            "status": "info",
+            "message": f"Your average daily emissions so far this month are the same as last month {figures}.",
+        }
+    diff = abs(avg_daily_this_month - avg_daily_last_month) / avg_daily_last_month * 100
     if avg_daily_this_month > avg_daily_last_month:
-        diff = ((avg_daily_this_month - avg_daily_last_month) / avg_daily_last_month) * 100
         return {
             "status": "warning",
-            "message": f"Your daily emission rate is up by {diff:.1f}% compared to last month. Consider optimizing your electricity usage!"
+            "message": f"Your average daily emissions so far this month are {diff:.1f}% higher than last month {figures}.",
         }
-    
-    reduction = ((avg_daily_last_month - avg_daily_this_month) / avg_daily_last_month) * 100
     return {
         "status": "success",
-        "message": f"Great work! Your daily impact is {reduction:.1f}% lower than last month. You're making a real difference!"
+        "message": f"Your average daily emissions so far this month are {diff:.1f}% lower than last month {figures}.",
     }

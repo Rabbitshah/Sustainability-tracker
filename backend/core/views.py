@@ -94,7 +94,7 @@ class EmissionRecordViewSet(viewsets.ModelViewSet):
             return EmissionRecord.objects.none()
 
         company_ids = Company.objects.filter(owner=user).values_list("id", flat=True)
-        return EmissionRecord.objects.filter(company_id__in=company_ids)
+        return EmissionRecord.objects.filter(company_id__in=company_ids).order_by("-date", "-id")
 
     def perform_create(self, serializer):
         """Calculates CO2e for manual entries before saving"""
