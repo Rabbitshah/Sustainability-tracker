@@ -20,7 +20,7 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D13 | DONE | CSV only (server-derived read-only `file_type`), max 2 MB / 5,000 rows, UTF-8 + header check, all-or-nothing import reusing `EmissionRecordSerializer`, `UploadedFile.status/error/rows_imported` (migration 0007), idempotent task with logging. pandas and pdfplumber/pdf_parser removed. 71 tests (~9.6 s), smoke 39/39 (bad-CSV check now polls `/api/files/<id>/`). No upload UI exists (not built). Existing 33 dev upload rows show status `pending` (old rows, never re-run). |
 | D14 | DONE (buffer day) | Frontend contract audit added to bugs.md (F4-F16, static, NOT the UI pass), 8 contract tests (79 total), no production code changed. Week-2 checkpoint: tests PASS (79), isolation PASS, UI pass NOT DONE (yours), factor sources NOT DONE (yours). See docs/week2-summary.md. |
 | D15 | DONE | UI pass moved to D21 (baseline pages are being rewritten). F4 fixed in `emissionsApi`; top-level error boundary; deleted Community, Notifications, Goals, SetGoals, Settings, ForgotPassword (+ routes/links) and backend forgot-password (S6). 79 tests OK, smoke 38/38, build+lint pass. |
-| D16 | NEXT | Logs rewrite from /api/categories/ (F5, F10, F12, F13); fix Dashboard add-log form (F6). |
+| D16 | IN PROGRESS | Logs rewrite from /api/categories/ (F5, F10, F12, F13); backend `label`; Dashboard add-log form removed (F6). |
 | D17+ | TODO | |
 
 ## Decisions
@@ -30,6 +30,11 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - Delete fake features (decided 2026-11-18): Community, Notifications, Goals, SetGoals, ForgotPassword page, whole Settings page (F15). Logout stays in topbar/sidebar. Backend forgot-password endpoint, its tests and its smoke check are deleted too (S6).
 - UI pass moves from D2/D14 to D21, done by the user on the rebuilt pages.
 - HARD GATES: no deploy (D24) until the user fills the D21 UI acceptance pass; no README emission-factors section (D26) and no v1.0 tag (D27) until the user finishes factor sources (`TODO(user)` in `conversions.py`).
+- Browser walkthroughs (decided 2026-11-18): Claude CAN drive Chrome DevTools. At D16, D17, D18 and D21 Claude runs an in-browser walkthrough against the real API and fills the UI table in `docs/bugs.md` (PASS/FAIL per flow + what was seen). Screenshots go to `docs/screenshots/` (untracked until D26). At D21 the user does a final 10-minute visual check; that check still gates deploy (D24).
+- Dashboard "Add New Log" form is REMOVED (F6); replaced by a "Log activity" link to /logs (two entry forms drift).
+- Category display labels come from the backend: `label` in `CATEGORIES`, returned by `GET /api/categories/`. The frontend keeps no label map.
+- Topbar search box (does nothing) is deleted in D17 together with a catch-all "not found" route.
+- No test tokens left in /tmp or in files.
 - Product rules: `value` is always an activity QUANTITY (the server multiplies by the factor). Transport = "car km (average)": no Bike/Walk/Metro modes. `value` must stay > 0; the UI blocks 0 with a message.
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
