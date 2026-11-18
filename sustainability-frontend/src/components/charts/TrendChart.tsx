@@ -10,10 +10,9 @@ import {
 type Props = {
   data: { label: string; value: number }[];
   total: number;
-  deltaText: string;
 };
 
-export default function TrendChart({ data, total, deltaText }: Props) {
+export default function TrendChart({ data, total }: Props) {
   return (
     <div className="h-full rounded-2xl border border-zinc-200 bg-white p-4 transition-colors">
       <div className="mb-3 flex items-start justify-between">
@@ -29,7 +28,6 @@ export default function TrendChart({ data, total, deltaText }: Props) {
           <p className="text-4xl font-bold text-zinc-900 transition-colors">
             {total.toFixed(1)} kg
           </p>
-          <p className="text-xs font-semibold text-red-500">-{deltaText}</p>
         </div>
       </div>
 
