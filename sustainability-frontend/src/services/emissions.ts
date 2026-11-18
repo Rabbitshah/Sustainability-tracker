@@ -1,13 +1,10 @@
 import { api } from "./api";
 
-export type EmissionCategory = "Transport" | "Energy" | "Food" | "Waste";
-
+// `value` is an activity QUANTITY in the category's unit; the server derives unit and co2e.
 export type CreateEmissionPayload = {
-  company?: number;
-  category: EmissionCategory | string;
+  category: string; // a `key` from GET /api/categories/
   value: number;
-  date?: string;
-  unit?: string; // server fills it from the category
+  date: string; // YYYY-MM-DD
 };
 
 export type EmissionRecord = {
@@ -33,7 +30,7 @@ const toRecord = (raw: RawEmissionRecord): EmissionRecord => ({
   co2e_impact: Number(raw.co2e_impact),
 });
 
-export type CategoryInfo = { key: string; unit: string; factor: number };
+export type CategoryInfo = { key: string; label: string; unit: string; factor: number };
 
 export const categoriesApi = {
   list: async () => {
