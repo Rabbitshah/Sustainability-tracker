@@ -20,8 +20,9 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D13 | DONE | CSV only (server-derived read-only `file_type`), max 2 MB / 5,000 rows, UTF-8 + header check, all-or-nothing import reusing `EmissionRecordSerializer`, `UploadedFile.status/error/rows_imported` (migration 0007), idempotent task with logging. pandas and pdfplumber/pdf_parser removed. 71 tests (~9.6 s), smoke 39/39 (bad-CSV check now polls `/api/files/<id>/`). No upload UI exists (not built). Existing 33 dev upload rows show status `pending` (old rows, never re-run). |
 | D14 | DONE (buffer day) | Frontend contract audit added to bugs.md (F4-F16, static, NOT the UI pass), 8 contract tests (79 total), no production code changed. Week-2 checkpoint: tests PASS (79), isolation PASS, UI pass NOT DONE (yours), factor sources NOT DONE (yours). See docs/week2-summary.md. |
 | D15 | DONE | UI pass moved to D21 (baseline pages are being rewritten). F4 fixed in `emissionsApi`; top-level error boundary; deleted Community, Notifications, Goals, SetGoals, Settings, ForgotPassword (+ routes/links) and backend forgot-password (S6). 79 tests OK, smoke 38/38, build+lint pass. |
-| D16 | IN PROGRESS | Logs rewrite from /api/categories/ (F5, F10, F12, F13); backend `label`; Dashboard add-log form removed (F6). |
-| D17+ | TODO | |
+| D16 | DONE | Backend `label` in CATEGORIES and /api/categories/ (80 tests). Logs rewritten from the API (quantity + unit + live estimate, inline errors, loading/empty/error states). Dashboard add-log form removed, link to /logs, API labels in donut/table. Browser walkthrough: all 6 categories saved, preview = stored co2e at 2 dp, 0/empty/negative/1,000,001/future date all show inline errors. F5, F6, F12 fixed; F10, F13 partial (Reports still open). New: F17 time zone, F18 sort. Deleted AddLogForm, Modal. |
+| D17 | NEXT | Auth + error handling (F7, F8, F9 VITE_API_URL), catch-all route, delete topbar search, error-boundary check. |
+| D18+ | TODO | |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
