@@ -23,14 +23,14 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D16 | DONE | Backend `label` in CATEGORIES and /api/categories/ (80 tests). Logs rewritten from the API (quantity + unit + live estimate, inline errors, loading/empty/error states). Dashboard add-log form removed, link to /logs, API labels in donut/table. Browser walkthrough: all 6 categories saved, preview = stored co2e at 2 dp, 0/empty/negative/1,000,001/future date all show inline errors. F5, F6, F12 fixed; F10, F13 partial (Reports still open). New: F17 time zone, F18 sort. Deleted AddLogForm, Modal. |
 | D17 | DONE | Server accepts date <= UTC today+1 (80 tests, boundary mutation-checked); frontend uses the local date; one shared token refresh, redirect to /login on failure, guard checks the JWT pair (`isAuthenticated` removed); Dashboard/Reports error + Retry, real Login messages, PDF button deleted; `VITE_API_URL` + `.env.example`; not-found route; Topbar search deleted. Browser walkthrough a-g all PASS (see bugs.md). F1, F3, F7, F8, F9, F16, F17 fixed. |
 | D18 | DONE | Insight text audited (only figures from the user's records; empty account gets one sentence, no numbers), API ordering date desc + id desc (F18), PDF label "Rule-based insight". Dashboard: real data only, empty state, Rule-based insight card; AIInsights page+route deleted; Login/Signup fake buttons/claims removed (F19); orphan files deleted. 83 tests, smoke 38/38, 3 mutation checks. F11 partial (Reports open), F14, F18, F19 fixed. |
-| D19 | IN PROGRESS | Part 1 Reports honesty (F10, F11, F13). Part 2: 7-day month-over-month rule (server), download_report + reportlab removed, Signup footer. |
+| D19 | DONE | Reports rebuilt on real data (API labels, filters by key, newest first, CSV `date,category,value,unit,co2e_kg`, half-up rounding). Server decides month-over-month fairness: >= 7 distinct logged days last month (`/kpis/comparison/`, insight text); Dashboard "% vs yesterday" removed. `download_report` endpoints, `reports.py`, their tests and reportlab deleted. Signup footer removed. 87 tests, smoke 38/38, 2 mutation checks on the 7-day rule. F10, F11, F13 fixed. New: F21 Landing claims. |
 | D20 | TODO | Factor-sourcing day (user + Claude). No code before sources are agreed. |
-| D19+ | D19, D20 SKIPPED (no LLM); D21 buffer + user visual check |
+| D21+ | TODO | D21 buffer, final walkthrough, deploy go/no-go, user visual check; then Week 4. |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
 - Hardening rank: secrets > auth > tests > validation > Postgres+Docker > CI > deploy > docs. No perf work.
-- AI (decided 2026-11-18): rule-based advice only for v1, labelled "Rule-based insight". No LLM, no fake chat. D19 and D20 SKIPPED. Never claim "ML".
+- AI (decided 2026-11-18): rule-based advice only for v1, labelled "Rule-based insight". No LLM, no fake chat (the original LLM days are removed from the plan). Never claim "ML".
 - Delete fake features (decided 2026-11-18): Community, Notifications, Goals, SetGoals, ForgotPassword page, whole Settings page (F15). Logout stays in topbar/sidebar. Backend forgot-password endpoint, its tests and its smoke check are deleted too (S6).
 - UI pass moves from D2/D14 to D21, done by the user on the rebuilt pages.
 - HARD GATES: no deploy (D24) until the user fills the D21 UI acceptance pass; no README emission-factors section (D26) and no v1.0 tag (D27) until the user finishes factor sources (`TODO(user)` in `conversions.py`).
@@ -85,7 +85,7 @@ Week 3 Real frontend
 - D17 Auth + error handling (F7, F8, F9 with VITE_API_URL), loading/error/empty states (F1, F3).
 - D18 Honest Dashboard (real data only), "Rule-based insight" with audited text, AIInsights page deleted, F18 ordering, F19 fake buttons, orphan files.
 - D19 Reports: remove invented names, "-" sign, fake water-saved/waste-diversion numbers; API labels; filters and CSV checked (F10, F11, F13).
-- D20 SKIPPED (no LLM).
+- D20 Factor-sourcing day (user + Claude in chat): a source for every factor in `conversions.py`.
 - D21 Buffer + deploy go/no-go + USER UI acceptance pass (fills the table in bugs.md) + summary.
 
 Week 4 Ship
