@@ -22,7 +22,8 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D15 | DONE | UI pass moved to D21 (baseline pages are being rewritten). F4 fixed in `emissionsApi`; top-level error boundary; deleted Community, Notifications, Goals, SetGoals, Settings, ForgotPassword (+ routes/links) and backend forgot-password (S6). 79 tests OK, smoke 38/38, build+lint pass. |
 | D16 | DONE | Backend `label` in CATEGORIES and /api/categories/ (80 tests). Logs rewritten from the API (quantity + unit + live estimate, inline errors, loading/empty/error states). Dashboard add-log form removed, link to /logs, API labels in donut/table. Browser walkthrough: all 6 categories saved, preview = stored co2e at 2 dp, 0/empty/negative/1,000,001/future date all show inline errors. F5, F6, F12 fixed; F10, F13 partial (Reports still open). New: F17 time zone, F18 sort. Deleted AddLogForm, Modal. |
 | D17 | DONE | Server accepts date <= UTC today+1 (80 tests, boundary mutation-checked); frontend uses the local date; one shared token refresh, redirect to /login on failure, guard checks the JWT pair (`isAuthenticated` removed); Dashboard/Reports error + Retry, real Login messages, PDF button deleted; `VITE_API_URL` + `.env.example`; not-found route; Topbar search deleted. Browser walkthrough a-g all PASS (see bugs.md). F1, F3, F7, F8, F9, F16, F17 fixed. |
-| D18 | NEXT | Honest Dashboard + AIInsights (F11, F14, F18), Reports (F10, F13), login/signup fake buttons (F19), orphan files. |
+| D18 | IN PROGRESS | Dashboard honesty, insight text audit, AIInsights deleted, F18, F19, orphan files. |
+| D19 | TODO | Reports (F10, F11, F13). |
 | D19+ | D19, D20 SKIPPED (no LLM); D21 buffer + user visual check |
 
 ## Decisions
@@ -37,6 +38,12 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - Category display labels come from the backend: `label` in `CATEGORIES`, returned by `GET /api/categories/`. The frontend keeps no label map.
 - Topbar search box (does nothing) is deleted in D17 together with a catch-all "not found" route.
 - No test tokens left in /tmp or in files.
+- D18 is split (decided 2026-11-19): D18 = Dashboard honesty, insight text, AIInsights page deleted, F18, F19, orphan files. D19 = Reports (F10, F11, F13, F14 as it applies to Reports). D20 skipped (no LLM). Week 3 now ends at D21.
+- Dashboard: delete eco score, "Daily Goal Met", the fixed 12 kg goal and every invented number. No replacement goal feature. "AI Personal Insight" becomes "Rule-based insight" and shows only the real `/kpis/ai_advice/` text; with no data one plain sentence, no numbers.
+- AIInsights page, its route and its sidebar item are deleted; the Dashboard insight card is the only place the insight shows.
+- F19: remove the "12,000+ people" claim and the Google, Support, Terms and Privacy buttons from Login and Signup.
+- Insight text audit: every number or claim in `generate_emission_insight` must come from the user's own data or from `CATEGORIES`.
+- `download_report` endpoint: if it makes a real PDF, keep it; if fake, delete it with its URL, tests and unused imports/dependencies.
 - F17 (decided 2026-11-19): the server accepts a date up to UTC today + 1 day and rejects only later dates. The frontend uses the LOCAL date for default and max. No time-zone field.
 - F18 (Dashboard same-day sort) is fixed in D18.
 - The PDF export button is DELETED (it downloaded a .txt). No replacement.
@@ -70,8 +77,8 @@ Week 3 Real frontend
 - D15 Delete fake pages (Community, Notifications, Goals, SetGoals, ForgotPassword, Settings) + routes/links, F4 fix (decimals are strings), top-level error boundary, remove backend forgot-password (S6). Done: build/lint/tests green, smoke 38/38.
 - D16 Logs rewrite driven by /api/categories/ (F5, F10, F12, F13); fix the Dashboard add-log form (F6).
 - D17 Auth + error handling (F7, F8, F9 with VITE_API_URL), loading/error/empty states (F1, F3).
-- D18 Honest Dashboard and AIInsights: remove fake metrics (F11), AIInsights shows only the real rule-based advice labelled "Rule-based insight" (F14).
-- D19 SKIPPED (no LLM).
+- D18 Honest Dashboard (real data only), "Rule-based insight" with audited text, AIInsights page deleted, F18 ordering, F19 fake buttons, orphan files.
+- D19 Reports: remove invented names, "-" sign, fake water-saved/waste-diversion numbers; API labels; filters and CSV checked (F10, F11, F13).
 - D20 SKIPPED (no LLM).
 - D21 Buffer + deploy go/no-go + USER UI acceptance pass (fills the table in bugs.md) + summary.
 
