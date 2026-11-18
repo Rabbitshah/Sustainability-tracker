@@ -15,6 +15,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Landing from "./pages/Landing";
 import AIInsights from "./pages/AIInsights";
+import NotFound from "./pages/NotFound";
 
 const ProtectedRoute = () =>
   isLoggedIn() ? <Outlet /> : <Navigate to="/login" replace />;
@@ -52,6 +53,8 @@ export default function App() {
             <Route path="/ai-insights" element={<AIInsights />} />
           </Route>
         </Route>
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

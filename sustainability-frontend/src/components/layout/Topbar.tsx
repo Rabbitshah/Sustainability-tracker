@@ -4,7 +4,6 @@ import { clearTokens } from "../../services/auth";
 import {
   ChevronDown,
   LogOut,
-  Search,
   UserCircle2,
 } from "lucide-react";
 
@@ -32,14 +31,6 @@ export default function Topbar() {
   return (
     <header className="flex h-16 items-center justify-end border-b border-slate-200 bg-white px-6 transition-colors duration-300">
       <div className="flex items-center gap-3">
-        <div className="flex w-80 items-center gap-2 rounded-xl border border-slate-200 bg-gray-100 px-3 py-2 transition-colors">
-          <Search className="h-4 w-4 text-gray-500" />
-          <input
-            className="w-full bg-transparent text-sm text-slate-800 outline-none transition-colors placeholder:text-slate-500"
-            placeholder="Search footprints..."
-          />
-        </div>
-
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setMenuOpen((prev) => !prev)}
