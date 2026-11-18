@@ -103,7 +103,7 @@ class InsightAndReportIsolationTests(IsolationTestBase):
         post_record(self.a, "100", when=last_month_day())
         a_msg = self.a.get("/api/kpis/ai_advice/").data["message"]
         b_msg = self.b.get("/api/kpis/ai_advice/").data["message"]
-        self.assertIn("kg CO2e per day", a_msg)  # control: A's last-month data does change A's advice
+        self.assertIn("too few logged days (1)", a_msg)  # control: A's own last-month entry is counted
         self.assertEqual(b_msg, NO_DATA_MESSAGE)     # B has none of A's data
 
     def test_report_download_is_scoped_to_the_caller(self):

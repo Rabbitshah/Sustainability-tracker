@@ -9,7 +9,7 @@ from django.db.models.functions import TruncMonth
 from django.http import FileResponse
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .utils import generate_emission_insight
+from .utils import generate_emission_insight, month_comparison
 from .reports import generate_pdf_report 
 from .models import Company, EmissionRecord, UploadedFile
 from .serializers import (
@@ -175,6 +175,14 @@ class KPIViewSet(viewsets.ViewSet):
         ]
         return Response(formatted_data)
     
+    @action(detail=False, methods=['get'])
+    def comparison(self, request):
+        company = self._user_company(request)
+        data = month_comparison(company)
+        for internal in ("has_records", "avg_daily_this_month", "avg_daily_last_month"):
+            data.pop(internal)
+        return Response(data)
+
     @action(detail=False, methods=['get'])
     def ai_advice(self, request):
         company = self._user_company(request)
