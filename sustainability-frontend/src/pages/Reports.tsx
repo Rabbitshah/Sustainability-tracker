@@ -2,7 +2,6 @@ import { useMemo, useState, useEffect, useCallback } from "react";
 import {
   CalendarDays,
   FileDown,
-  Download,
   Leaf,
   Droplets,
   Trash2,
@@ -18,9 +17,10 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { api } from "../services/api";
 import { emissionsApi, type EmissionRecord } from "../services/emissions";
 import { localIsoDate } from "../services/localDate";
+import { describeLoadError } from "../services/errors";
+import LoadError from "../components/ui/LoadError";
 
 const IMPACT_COLORS = ["#22c55e", "#16a34a", "#15803d", "#86efac"];
 const FILTER_CATEGORIES = ["Transport", "Energy", "Food", "Waste"];
@@ -63,8 +63,8 @@ const formatDate = (isoDate: string) =>
 
 export default function Reports() {
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isExportingCsv, setIsExportingCsv] = useState(false);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [logs, setLogs] = useState<EmissionRecord[]>([]);
   const [mode, setMode] = useState<ReportMode>("standard");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([
@@ -76,6 +76,7 @@ export default function Reports() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const emissions = await emissionsApi.list();
       setLogs(
@@ -85,6 +86,7 @@ export default function Reports() {
       );
     } catch (error) {
       console.error("Failed to load report data", error);
+      setLoadError(describeLoadError(error));
     } finally {
       setLoading(false);
     }
@@ -247,36 +249,9 @@ export default function Reports() {
     }
   };
 
-  const handleExportPdf = async () => {
-    setIsExportingPdf(true);
-    try {
-      const response = await api.get("/kpis/download_report/", {
-        responseType: "blob",
-      });
-
-      const filename = `sustainability-report-${new Date().toISOString().split("T")[0]}.pdf`;
-      const blob = new Blob([response.data], { type: "application/pdf" });
-      downloadBlob(blob, filename);
-    } catch (error) {
-      console.error("PDF export failed, using fallback.", error);
-      const fallbackContent = [
-        "Sustainability Report",
-        `Generated: ${new Date().toLocaleString()}`,
-        `Total Carbon: ${summary.totalCarbon.toFixed(2)} kg CO2e`,
-        `Reporting Window: ${dateWindow}`,
-      ].join("\n");
-
-      const blob = new Blob([fallbackContent], {
-        type: "text/plain;charset=utf-8",
-      });
-      downloadBlob(
-        blob,
-        `sustainability-report-${new Date().toISOString().split("T")[0]}.txt`,
-      );
-    } finally {
-      setIsExportingPdf(false);
-    }
-  };
+  if (loadError) {
+    return <LoadError message={loadError} onRetry={loadData} />;
+  }
 
   return (
     <div className="min-h-screen bg-zinc-50 p-6">
@@ -367,14 +342,6 @@ export default function Reports() {
               >
                 <FileDown size={16} />
                 {isExportingCsv ? "Exporting..." : "Export CSV"}
-              </button>
-              <button
-                onClick={handleExportPdf}
-                disabled={isExportingPdf || loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-green-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-600 disabled:opacity-60"
-              >
-                <Download size={16} />
-                {isExportingPdf ? "Downloading..." : "Download PDF"}
               </button>
             </div>
           </div>

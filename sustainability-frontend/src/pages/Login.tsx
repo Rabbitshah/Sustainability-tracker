@@ -3,16 +3,19 @@ import { Link, useNavigate } from "react-router-dom";
 import { Leaf, CircleHelp } from "lucide-react";
 import { api } from "../services/api";
 import { saveTokens } from "../services/auth";
+import { isNetworkError } from "../services/errors";
 
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
 
     try {
       const response = await api.post("/accounts/login/", {
@@ -21,9 +24,16 @@ export default function Login() {
       });
       saveTokens(response.data.access, response.data.refresh);
       navigate("/dashboard");
-    } catch (error) {
-      console.error("Login failed", error);
-      alert("Invalid credentials");
+    } catch (err) {
+      console.error("Login failed", err);
+      const status = (err as { response?: { status?: number } }).response?.status;
+      setError(
+        status === 401
+          ? "Wrong email or password."
+          : isNetworkError(err)
+            ? "Cannot reach the server. Check that it is running and try again."
+            : `Something went wrong (error ${status}). Please try again.`,
+      );
     } finally {
       setLoading(false);
     }
@@ -103,6 +113,12 @@ export default function Login() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+
+            {error && (
+              <p role="alert" className="text-sm font-medium text-red-600">
+                {error}
+              </p>
+            )}
 
             <button
               disabled={loading}

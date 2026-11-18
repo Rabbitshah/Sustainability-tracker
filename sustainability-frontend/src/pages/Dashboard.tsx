@@ -18,6 +18,8 @@ import {
 } from "../services/emissions";
 import { api } from "../services/api";
 import { localIsoDate } from "../services/localDate";
+import { describeLoadError } from "../services/errors";
+import LoadError from "../components/ui/LoadError";
 
 type AdviceResponse = {
   status?: string;
@@ -93,12 +95,14 @@ export default function Dashboard() {
   );
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [aiAdvice, setAiAdvice] = useState<AdviceResponse | null>(null);
   const [loadingAdvice, setLoadingAdvice] = useState(false);
   const [categories, setCategories] = useState<CategoryInfo[]>([]);
 
   const loadDashboardData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [logs, totalRes, categoryRes, monthlyRes, categoryList] = await Promise.all([
         emissionsApi.list(),
@@ -121,6 +125,7 @@ export default function Dashboard() {
       setMonthlyDataKpi((monthlyRes.data as MonthlyKpiResponse[]) ?? []);
     } catch (err) {
       console.error(err);
+      setLoadError(describeLoadError(err));
     } finally {
       setLoading(false);
     }
@@ -269,6 +274,10 @@ export default function Dashboard() {
         <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-green-500" />
       </div>
     );
+  }
+
+  if (loadError) {
+    return <LoadError message={loadError} onRetry={loadDashboardData} />;
   }
 
   return (
