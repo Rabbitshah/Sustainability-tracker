@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { api } from "../services/api";
+import { saveTokens } from "../services/auth";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -31,9 +32,7 @@ export default function Signup() {
         email,
         password,
       });
-      localStorage.setItem("token", response.data.access);
-      localStorage.setItem("refreshToken", response.data.refresh);
-      localStorage.setItem("isAuthenticated", "true");
+      saveTokens(response.data.access, response.data.refresh);
       navigate("/dashboard");
     } catch (error) {
       console.error("Signup failed", error);

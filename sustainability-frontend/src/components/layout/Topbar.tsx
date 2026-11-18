@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { clearTokens } from "../../services/auth";
 import {
   ChevronDown,
   LogOut,
@@ -24,9 +25,7 @@ export default function Topbar() {
   }, []);
 
   const handleSignOut = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("isAuthenticated");
+    clearTokens();
     navigate("/login");
   };
 

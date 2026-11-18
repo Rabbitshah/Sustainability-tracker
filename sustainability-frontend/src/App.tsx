@@ -5,6 +5,7 @@ import {
   Navigate,
   Outlet,
 } from "react-router-dom";
+import { isLoggedIn } from "./services/auth";
 import Sidebar from "./components/layout/Sidebar";
 import Topbar from "./components/layout/Topbar";
 import Dashboard from "./pages/Dashboard";
@@ -15,10 +16,8 @@ import Signup from "./pages/Signup";
 import Landing from "./pages/Landing";
 import AIInsights from "./pages/AIInsights";
 
-const ProtectedRoute = () => {
-  const isAuthenticated = localStorage.getItem("isAuthenticated");
-  return isAuthenticated ? <Outlet /> : <Navigate to="/login" />;
-};
+const ProtectedRoute = () =>
+  isLoggedIn() ? <Outlet /> : <Navigate to="/login" replace />;
 
 const Layout = () => {
   return (

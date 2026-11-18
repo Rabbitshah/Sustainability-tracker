@@ -1,4 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import { clearTokens } from "../../services/auth";
 import {
   LayoutDashboard,
   FileText,
@@ -15,9 +16,7 @@ export default function Sidebar() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("isAuthenticated");
+    clearTokens();
     navigate("/login");
   };
 

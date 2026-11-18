@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Leaf, CircleHelp } from "lucide-react";
 import { api } from "../services/api";
+import { saveTokens } from "../services/auth";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -18,9 +19,7 @@ export default function Login() {
         username: email,
         password,
       });
-      localStorage.setItem("token", response.data.access);
-      localStorage.setItem("refreshToken", response.data.refresh);
-      localStorage.setItem("isAuthenticated", "true");
+      saveTokens(response.data.access, response.data.refresh);
       navigate("/dashboard");
     } catch (error) {
       console.error("Login failed", error);
