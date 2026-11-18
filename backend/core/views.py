@@ -57,7 +57,7 @@ def register_user(request):
 @api_view(["GET"])
 def categories_list(request):
     return Response(
-        [{"key": k, "unit": v["unit"], "factor": float(v["factor"])} for k, v in CATEGORIES.items()]
+        [{"key": k, "label": v["label"], "unit": v["unit"], "factor": float(v["factor"])} for k, v in CATEGORIES.items()]
     )
 
 

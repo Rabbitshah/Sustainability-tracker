@@ -17,9 +17,16 @@ class MiscEndpointTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json(), {"status": "ok"})
 
-    def test_categories_lists_every_category_with_unit_and_factor(self):
+    def test_categories_lists_every_category_with_label_unit_and_factor(self):
         rows = {x["key"]: x for x in client_for(make_user("m@example.com")).get("/api/categories/").data}
         self.assertEqual(set(rows), set(CATEGORIES))
         for key, spec in CATEGORIES.items():
+            self.assertEqual(rows[key]["label"], spec["label"])
             self.assertEqual(rows[key]["unit"], spec["unit"])
             self.assertEqual(rows[key]["factor"], float(spec["factor"]))
+
+    def test_every_category_has_a_non_empty_display_label(self):
+        # The frontend keeps no label map: a missing label would show a blank card.
+        for key, spec in CATEGORIES.items():
+            with self.subTest(category=key):
+                self.assertTrue(spec["label"].strip())

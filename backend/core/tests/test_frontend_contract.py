@@ -50,11 +50,11 @@ class LogsPayloadContractTests(TestCase):
         self.assertEqual(r.status_code, 201)
 
     def test_categories_endpoint_has_the_keys_logs_tsx_reads(self):
-        # keep in sync with services/emissions.ts CategoryInfo and Logs.tsx (factors[key])
+        # keep in sync with services/emissions.ts CategoryInfo and Logs.tsx / Dashboard.tsx
         rows = self.c.get("/api/categories/").data
         self.assertTrue(rows)
         for row in rows:
-            self.assertEqual(set(row), {"key", "unit", "factor"})
+            self.assertEqual(set(row), {"key", "label", "unit", "factor"})
             self.assertIsInstance(row["factor"], float)
 
 
