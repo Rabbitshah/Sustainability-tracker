@@ -21,7 +21,7 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D14 | DONE (buffer day) | Frontend contract audit added to bugs.md (F4-F16, static, NOT the UI pass), 8 contract tests (79 total), no production code changed. Week-2 checkpoint: tests PASS (79), isolation PASS, UI pass NOT DONE (yours), factor sources NOT DONE (yours). See docs/week2-summary.md. |
 | D15 | DONE | UI pass moved to D21 (baseline pages are being rewritten). F4 fixed in `emissionsApi`; top-level error boundary; deleted Community, Notifications, Goals, SetGoals, Settings, ForgotPassword (+ routes/links) and backend forgot-password (S6). 79 tests OK, smoke 38/38, build+lint pass. |
 | D16 | DONE | Backend `label` in CATEGORIES and /api/categories/ (80 tests). Logs rewritten from the API (quantity + unit + live estimate, inline errors, loading/empty/error states). Dashboard add-log form removed, link to /logs, API labels in donut/table. Browser walkthrough: all 6 categories saved, preview = stored co2e at 2 dp, 0/empty/negative/1,000,001/future date all show inline errors. F5, F6, F12 fixed; F10, F13 partial (Reports still open). New: F17 time zone, F18 sort. Deleted AddLogForm, Modal. |
-| D17 | NEXT | Auth + error handling (F7, F8, F9 VITE_API_URL), catch-all route, delete topbar search, error-boundary check. |
+| D17 | IN PROGRESS | Server date rule (UTC+1), local-date frontend, shared token refresh + real route guard, error states, Login messages, PDF button removed, VITE_API_URL, not-found route, topbar search removed, error-boundary check. |
 | D18+ | TODO | |
 
 ## Decisions
@@ -36,6 +36,10 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - Category display labels come from the backend: `label` in `CATEGORIES`, returned by `GET /api/categories/`. The frontend keeps no label map.
 - Topbar search box (does nothing) is deleted in D17 together with a catch-all "not found" route.
 - No test tokens left in /tmp or in files.
+- F17 (decided 2026-11-19): the server accepts a date up to UTC today + 1 day and rejects only later dates. The frontend uses the LOCAL date for default and max. No time-zone field.
+- F18 (Dashboard same-day sort) is fixed in D18.
+- The PDF export button is DELETED (it downloaded a .txt). No replacement.
+- The user deletes `backend/tokens.txt` and `backend/media/uploads/tokens.txt` themselves; Claude does not touch them.
 - Product rules: `value` is always an activity QUANTITY (the server multiplies by the factor). Transport = "car km (average)": no Bike/Walk/Metro modes. `value` must stay > 0; the UI blocks 0 with a message.
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
