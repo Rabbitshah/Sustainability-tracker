@@ -28,9 +28,12 @@ type CategoryKpiResponse = {
   value: number;
 };
 
-type MonthlyKpiResponse = {
-  month: string;
-  value: number;
+// Computed by the server (/kpis/comparison/). `comparable` is false when last month has too few logged days.
+type ComparisonResponse = {
+  this_month_total: number;
+  last_month_days_logged: number;
+  comparable: boolean;
+  change_pct: number | null;
 };
 
 type TrendPoint = {
@@ -63,25 +66,13 @@ const formatRelativeDate = (isoDate: string) => {
   });
 };
 
-// "12% higher than yesterday" / "5% lower than last month"; null when there is nothing to compare.
-const compareText = (current: number, previous: number, label: string) => {
-  if (previous <= 0) return null;
-  const pct = Math.round(Math.abs(((current - previous) / previous) * 100));
-  if (current === previous) return `Same as ${label}`;
-  return `${pct}% ${current > previous ? "higher" : "lower"} than ${label}`;
-};
-
-const monthKey = (date: Date) => localIsoDate(date).slice(0, 7);
-
 export default function Dashboard() {
   const [allLogs, setAllLogs] = useState<EmissionRecord[]>([]);
   const [totalEmissions, setTotalEmissions] = useState(0);
   const [categoryDataKpi, setCategoryDataKpi] = useState<CategoryKpiResponse[]>(
     [],
   );
-  const [monthlyDataKpi, setMonthlyDataKpi] = useState<MonthlyKpiResponse[]>(
-    [],
-  );
+  const [comparison, setComparison] = useState<ComparisonResponse | null>(null);
   const [categories, setCategories] = useState<CategoryInfo[]>([]);
   const [advice, setAdvice] = useState<AdviceResponse | null>(null);
 
@@ -92,12 +83,12 @@ export default function Dashboard() {
     setLoading(true);
     setLoadError(null);
     try {
-      const [logs, totalRes, categoryRes, monthlyRes, categoryList, adviceRes] =
+      const [logs, totalRes, categoryRes, comparisonRes, categoryList, adviceRes] =
         await Promise.all([
           emissionsApi.list(),
           api.get("/kpis/total/"),
           api.get("/kpis/category/"),
-          api.get("/kpis/monthly/"),
+          api.get("/kpis/comparison/"),
           categoriesApi.list().catch(() => [] as CategoryInfo[]), // labels only; fall back to keys
           api.get("/kpis/ai_advice/").catch(() => null), // the insight card says so if missing
         ]);
@@ -111,7 +102,7 @@ export default function Dashboard() {
         Number((totalRes.data as TotalKpiResponse).total_emissions ?? 0),
       );
       setCategoryDataKpi((categoryRes.data as CategoryKpiResponse[]) ?? []);
-      setMonthlyDataKpi((monthlyRes.data as MonthlyKpiResponse[]) ?? []);
+      setComparison(comparisonRes.data as ComparisonResponse);
     } catch (err) {
       console.error(err);
       setLoadError(describeLoadError(err));
@@ -143,11 +134,6 @@ export default function Dashboard() {
     [categoryDataKpi, labelFor],
   );
 
-  const monthTotals = useMemo(
-    () => new Map(monthlyDataKpi.map((m) => [m.month.slice(0, 7), Number(m.value)])),
-    [monthlyDataKpi],
-  );
-
   const dailyTotals = useMemo(() => {
     const byDay = new Map<string, number>();
     allLogs.forEach((log) => {
@@ -156,11 +142,9 @@ export default function Dashboard() {
     return byDay;
   }, [allLogs]);
 
-  const { todayTotal, yesterdayTotal, thisMonth, lastMonth, trendData } =
+  const { todayTotal, todayCount, trendData } =
     useMemo(() => {
       const now = new Date();
-      const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-      const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
       const built: TrendPoint[] = [];
       for (let offset = 6; offset >= 0; offset -= 1) {
@@ -175,12 +159,10 @@ export default function Dashboard() {
 
       return {
         todayTotal: dailyTotals.get(localIsoDate(now)) ?? 0,
-        yesterdayTotal: dailyTotals.get(localIsoDate(yesterday)) ?? 0,
-        thisMonth: monthTotals.get(monthKey(now)) ?? 0,
-        lastMonth: monthTotals.get(monthKey(lastMonthDate)) ?? 0,
+        todayCount: allLogs.filter((log) => log.date === localIsoDate(now)).length,
         trendData: built,
       };
-    }, [dailyTotals, monthTotals]);
+    }, [dailyTotals, allLogs]);
 
   const weeklyTotal = useMemo(
     () => trendData.reduce((sum, point) => sum + point.value, 0),
@@ -202,8 +184,14 @@ export default function Dashboard() {
   const insightText =
     advice?.message ?? "The insight could not be loaded right now.";
   const hasData = allLogs.length > 0;
-  const todayVsYesterday = compareText(todayTotal, yesterdayTotal, "yesterday");
-  const monthVsLast = compareText(thisMonth, lastMonth, "last month");
+  const thisMonth = comparison?.this_month_total ?? 0;
+  // The server decides whether a percentage is fair; the page only prints what it is given.
+  const monthNote =
+    comparison?.comparable && comparison.change_pct !== null
+      ? `${Math.abs(comparison.change_pct).toFixed(1)}% ${
+          comparison.change_pct >= 0 ? "higher" : "lower"
+        } daily average than last month`
+      : `Last month has too few logged days (${comparison?.last_month_days_logged ?? 0}) to compare fairly.`;
 
   return (
     <div className="min-h-screen space-y-6 bg-zinc-50 p-6 text-zinc-900 transition-colors duration-300 lg:p-8">
@@ -242,7 +230,7 @@ export default function Dashboard() {
                 </span>
               </p>
               <p className="mt-2 text-sm text-zinc-500">
-                {todayVsYesterday ?? "No entries yesterday to compare"}
+                {todayCount} {todayCount === 1 ? "entry" : "entries"} today
               </p>
             </div>
 
@@ -260,7 +248,7 @@ export default function Dashboard() {
                 </span>
               </p>
               <p className="mt-2 text-sm text-zinc-500">
-                {monthVsLast ?? "No entries last month to compare"}
+                {monthNote}
               </p>
             </div>
 
