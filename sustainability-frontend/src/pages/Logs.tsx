@@ -488,7 +488,7 @@ export default function Logs() {
                       {formatShortDate(log.date)}
                     </span>
                     <span className="font-semibold text-zinc-800">
-                      {(log.co2e_impact || log.value).toFixed(1)} kg
+                      {log.co2e_impact.toFixed(1)} kg
                     </span>
                   </div>
                 ))

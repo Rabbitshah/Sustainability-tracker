@@ -21,6 +21,18 @@ export type EmissionRecord = {
   created_at: string;
 };
 
+// DRF sends Decimal fields as JSON strings ("8.6800"); convert once here so every consumer gets numbers.
+type RawEmissionRecord = Omit<EmissionRecord, "value" | "co2e_impact"> & {
+  value: string | number;
+  co2e_impact: string | number;
+};
+
+const toRecord = (raw: RawEmissionRecord): EmissionRecord => ({
+  ...raw,
+  value: Number(raw.value),
+  co2e_impact: Number(raw.co2e_impact),
+});
+
 export type CategoryInfo = { key: string; unit: string; factor: number };
 
 export const categoriesApi = {
@@ -33,11 +45,11 @@ export const categoriesApi = {
 export const emissionsApi = {
   create: async (payload: CreateEmissionPayload) => {
     const res = await api.post("/emissions/", payload);
-    return res.data as EmissionRecord;
+    return toRecord(res.data as RawEmissionRecord);
   },
 
   list: async () => {
     const res = await api.get("/emissions/");
-    return res.data as EmissionRecord[];
+    return (res.data as RawEmissionRecord[]).map(toRecord);
   },
 };
