@@ -8,11 +8,14 @@ import {
   Flame,
   Lightbulb,
 } from "lucide-react";
-import Modal from "../components/ui/Modal";
-import AddLogForm from "../components/logsPage/AddLogForm";
 import TrendChart from "../components/charts/TrendChart";
 import CategoryDonut from "../components/charts/CategoryDonut";
-import { emissionsApi, type EmissionRecord } from "../services/emissions";
+import {
+  emissionsApi,
+  categoriesApi,
+  type CategoryInfo,
+  type EmissionRecord,
+} from "../services/emissions";
 import { api } from "../services/api";
 
 type AdviceResponse = {
@@ -47,14 +50,6 @@ const categoryBadge: Record<string, string> = {
   food: "bg-green-100 text-green-700",
   energy: "bg-amber-100 text-amber-700",
   waste: "bg-emerald-100 text-emerald-700",
-};
-
-const activityLabels: Record<string, string> = {
-  transport: "Public Transit (Metro)",
-  travel: "Travel Activity",
-  food: "Plant-based Meal",
-  energy: "Home Electricity",
-  waste: "Waste Reduction",
 };
 
 const toISODate = (date: Date) => date.toISOString().split("T")[0];
@@ -99,17 +94,19 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [aiAdvice, setAiAdvice] = useState<AdviceResponse | null>(null);
   const [loadingAdvice, setLoadingAdvice] = useState(false);
-  const [openLogModal, setOpenLogModal] = useState(false);
+  const [categories, setCategories] = useState<CategoryInfo[]>([]);
 
   const loadDashboardData = useCallback(async () => {
     setLoading(true);
     try {
-      const [logs, totalRes, categoryRes, monthlyRes] = await Promise.all([
+      const [logs, totalRes, categoryRes, monthlyRes, categoryList] = await Promise.all([
         emissionsApi.list(),
         api.get("/kpis/total/"),
         api.get("/kpis/category/"),
         api.get("/kpis/monthly/"),
+        categoriesApi.list().catch(() => [] as CategoryInfo[]), // labels only; fall back to keys
       ]);
+      setCategories(categoryList);
 
       setAllLogs(
         logs.sort(
@@ -130,17 +127,6 @@ export default function Dashboard() {
 
   useEffect(() => {
     loadDashboardData();
-  }, [loadDashboardData]);
-
-  useEffect(() => {
-    const handleEmissionCreated = () => {
-      loadDashboardData();
-    };
-
-    window.addEventListener("emission:created", handleEmissionCreated);
-    return () => {
-      window.removeEventListener("emission:created", handleEmissionCreated);
-    };
   }, [loadDashboardData]);
 
   const getAIAdvice = async () => {
@@ -167,15 +153,21 @@ export default function Dashboard() {
     [totalEmissionsKpi],
   );
 
+  const labelFor = useCallback(
+    (key: string) =>
+      categories.find((c) => c.key === key.toLowerCase())?.label ?? key,
+    [categories],
+  );
+
   const categoryData = useMemo(
     () =>
       categoryDataKpi
         .map((item) => ({
-          category: item.category,
+          category: labelFor(item.category),
           value: Number(item.value ?? 0),
         }))
         .sort((a, b) => b.value - a.value),
-    [categoryDataKpi],
+    [categoryDataKpi, labelFor],
   );
 
   const monthlyData = useMemo(
@@ -290,13 +282,13 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="flex gap-3">
-          <button
-            onClick={() => setOpenLogModal(true)}
+          <Link
+            to="/logs"
             className="inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-600"
           >
             <CirclePlus size={16} />
-            Add New Log
-          </button>
+            Log activity
+          </Link>
           <button
             onClick={getAIAdvice}
             disabled={loadingAdvice}
@@ -434,7 +426,7 @@ export default function Dashboard() {
           <thead className="border-b border-zinc-100 bg-zinc-50 text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase transition-colors">
             <tr>
               <th className="px-5 py-3">Date</th>
-              <th className="px-5 py-3">Activity</th>
+              <th className="px-5 py-3">Amount</th>
               <th className="px-5 py-3">Category</th>
               <th className="px-5 py-3 text-right">Impact</th>
             </tr>
@@ -453,11 +445,7 @@ export default function Dashboard() {
             ) : (
               recentLogs.map((log) => {
                 const normalizedCategory = log.category.toLowerCase();
-                const activity =
-                  activityLabels[normalizedCategory] ??
-                  `${log.category} Activity`;
                 const impact = getRecordImpact(log);
-                const isReduction = normalizedCategory !== "energy";
 
                 return (
                   <tr
@@ -468,7 +456,7 @@ export default function Dashboard() {
                       {formatRelativeDate(log.date)}
                     </td>
                     <td className="px-5 py-3 text-sm text-zinc-900 transition-colors">
-                      {activity}
+                      {log.value} {log.unit}
                     </td>
                     <td className="px-5 py-3">
                       <span
@@ -477,15 +465,10 @@ export default function Dashboard() {
                           "bg-zinc-100 text-zinc-700"
                         }`}
                       >
-                        {log.category}
+                        {labelFor(log.category)}
                       </span>
                     </td>
-                    <td
-                      className={`px-5 py-3 text-right text-sm font-semibold ${
-                        isReduction ? "text-green-600" : "text-red-500"
-                      }`}
-                    >
-                      {isReduction ? "-" : "+"}
+                    <td className="px-5 py-3 text-right text-sm font-semibold text-zinc-900">
                       {impact.toFixed(1)} kg
                     </td>
                   </tr>
@@ -495,27 +478,6 @@ export default function Dashboard() {
           </tbody>
         </table>
       </div>
-
-      <Modal
-        open={openLogModal}
-        onClose={() => setOpenLogModal(false)}
-        title="Record New Emission"
-      >
-        <AddLogForm
-          onSubmit={async (data) => {
-            try {
-              await emissionsApi.create({
-                ...data,
-              });
-              setOpenLogModal(false);
-              await loadDashboardData();
-            } catch (error) {
-              console.error("Failed to create log:", error);
-              alert("Failed to save log. Please check if you are logged in.");
-            }
-          }}
-        />
-      </Modal>
 
       <div className="sr-only">
         Total tracked emissions: {totalEmissions.toFixed(2)} kg
