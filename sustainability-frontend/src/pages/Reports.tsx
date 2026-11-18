@@ -1,58 +1,28 @@
 import { useMemo, useState, useEffect, useCallback } from "react";
-import {
-  CalendarDays,
-  FileDown,
-  Leaf,
-  Droplets,
-  Trash2,
-  Activity,
-  Check,
-} from "lucide-react";
+import { Link } from "react-router-dom";
+import { CalendarDays, FileDown } from "lucide-react";
 import {
   LineChart,
   Line,
+  XAxis,
   ResponsiveContainer,
   Tooltip,
   PieChart,
   Pie,
   Cell,
 } from "recharts";
-import { emissionsApi, type EmissionRecord } from "../services/emissions";
+import {
+  emissionsApi,
+  categoriesApi,
+  type CategoryInfo,
+  type EmissionRecord,
+} from "../services/emissions";
 import { localIsoDate } from "../services/localDate";
 import { describeLoadError } from "../services/errors";
 import LoadError from "../components/ui/LoadError";
 
-const IMPACT_COLORS = ["#22c55e", "#16a34a", "#15803d", "#86efac"];
-const FILTER_CATEGORIES = ["Transport", "Energy", "Food", "Waste"];
-
-type ReportMode = "standard" | "audit" | "trend" | "history";
-
-type ActivityRow = {
-  id: number;
-  dateLabel: string;
-  activityLabel: string;
-  category: string;
-  impact: number;
-};
-
-const toMonthKey = (isoDate: string) => isoDate.slice(0, 7);
-
-const getRecordImpact = (record: EmissionRecord) =>
-  Number(record.co2e_impact ?? record.value ?? 0);
-
-const activityText: Record<string, string> = {
-  transport: "Bicycle Commute",
-  energy: "Solar Grid Feed-in",
-  food: "Zero Waste Grocery Run",
-  waste: "Recycling Drop-off",
-};
-
-const categoryBadgeClass: Record<string, string> = {
-  transport: "bg-green-100 text-green-700",
-  energy: "bg-amber-100 text-amber-700",
-  food: "bg-emerald-100 text-emerald-700",
-  waste: "bg-blue-100 text-blue-700",
-};
+const COLORS = ["#22c55e", "#16a34a", "#15803d", "#86efac", "#3b82f6", "#f59e0b"];
+const PREVIEW_ROWS = 10;
 
 const formatDate = (isoDate: string) =>
   new Date(`${isoDate}T00:00:00`).toLocaleDateString(undefined, {
@@ -64,26 +34,22 @@ const formatDate = (isoDate: string) =>
 export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [isExportingCsv, setIsExportingCsv] = useState(false);
   const [logs, setLogs] = useState<EmissionRecord[]>([]);
-  const [mode, setMode] = useState<ReportMode>("standard");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([
-    "Transport",
-    "Energy",
-    "Food",
-    "Waste",
-  ]);
+  const [categories, setCategories] = useState<CategoryInfo[]>([]);
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
     try {
-      const emissions = await emissionsApi.list();
-      setLogs(
-        emissions.sort(
-          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-        ),
-      );
+      const [emissions, categoryList] = await Promise.all([
+        emissionsApi.list(),
+        categoriesApi.list(),
+      ]);
+      emissions.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      setLogs(emissions);
+      setCategories(categoryList);
+      setSelectedKeys(categoryList.map((c) => c.key)); // all selected by default
     } catch (error) {
       console.error("Failed to load report data", error);
       setLoadError(describeLoadError(error));
@@ -96,226 +62,136 @@ export default function Reports() {
     loadData();
   }, [loadData]);
 
-  const filteredLogs = useMemo(() => {
-    const allowed = new Set(
-      selectedCategories.map((item) => item.toLowerCase()),
-    );
-    return logs.filter((item) => allowed.has(item.category.toLowerCase()));
-  }, [logs, selectedCategories]);
+  const labelFor = useCallback(
+    (key: string) => categories.find((c) => c.key === key)?.label ?? key,
+    [categories],
+  );
 
-  const dateWindow = useMemo(() => {
-    if (filteredLogs.length === 0) {
-      return "No records available";
-    }
+  const filteredLogs = useMemo(
+    () => logs.filter((log) => selectedKeys.includes(log.category)),
+    [logs, selectedKeys],
+  );
 
+  const toggleCategory = (key: string) => {
+    setSelectedKeys((previous) => {
+      if (!previous.includes(key)) return [...previous, key];
+      const next = previous.filter((k) => k !== key);
+      return next.length === 0 ? previous : next; // keep at least one selected
+    });
+  };
+
+  const period = useMemo(() => {
+    if (filteredLogs.length === 0) return null;
     const newest = filteredLogs[0].date;
     const oldest = filteredLogs[filteredLogs.length - 1].date;
     return `${formatDate(oldest)} - ${formatDate(newest)}`;
   }, [filteredLogs]);
 
-  const summary = useMemo(() => {
-    const totalCarbon = filteredLogs.reduce(
-      (sum, record) => sum + getRecordImpact(record),
-      0,
+  const totalKg = useMemo(
+    () => filteredLogs.reduce((sum, log) => sum + log.co2e_impact, 0),
+    [filteredLogs],
+  );
+
+  const split = useMemo(() => {
+    const byKey = new Map<string, number>();
+    filteredLogs.forEach((log) =>
+      byKey.set(log.category, (byKey.get(log.category) ?? 0) + log.co2e_impact),
     );
-
-    const grouped = new Map<string, number>();
-    filteredLogs.forEach((item) => {
-      const key = item.category;
-      grouped.set(key, (grouped.get(key) ?? 0) + getRecordImpact(item));
-    });
-
-    const split = Array.from(grouped.entries())
-      .map(([category, value]) => ({
-        category,
-        value: Number(value.toFixed(2)),
-      }))
+    return Array.from(byKey.entries())
+      .map(([key, value]) => ({ category: labelFor(key), value }))
       .sort((a, b) => b.value - a.value);
+  }, [filteredLogs, labelFor]);
 
-    const waterSaved = filteredLogs
-      .filter((item) => item.category.toLowerCase() === "energy")
-      .reduce((sum, item) => sum + item.value * 0.48, 0);
-
-    const wasteDiversionRate =
-      filteredLogs.length === 0
-        ? 0
-        : Math.min(
-            100,
-            Math.round(
-              (filteredLogs.filter(
-                (item) => item.category.toLowerCase() === "waste",
-              ).length /
-                filteredLogs.length) *
-                100,
-            ),
-          );
-
-    return {
-      totalCarbon,
-      split,
-      waterSaved,
-      wasteDiversionRate,
-    };
-  }, [filteredLogs]);
-
-  const totalCarbonTons = summary.totalCarbon / 1000;
-
-  const trendData = useMemo(() => {
-    const grouped = new Map<string, number>();
-
-    filteredLogs.forEach((item) => {
-      const month = toMonthKey(item.date);
-      grouped.set(month, (grouped.get(month) ?? 0) + getRecordImpact(item));
+  const monthly = useMemo(() => {
+    const byMonth = new Map<string, number>();
+    filteredLogs.forEach((log) => {
+      const month = log.date.slice(0, 7);
+      byMonth.set(month, (byMonth.get(month) ?? 0) + log.co2e_impact);
     });
-
-    return Array.from(grouped.entries())
+    return Array.from(byMonth.entries())
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, value]) => ({
-        label: month,
-        value: Number(value.toFixed(2)),
-      }));
+      .map(([label, value]) => ({ label, value: Number(value.toFixed(2)) }));
   }, [filteredLogs]);
 
-  const activityRows = useMemo<ActivityRow[]>(() => {
-    return filteredLogs.slice(0, 3).map((item) => {
-      const categoryKey = item.category.toLowerCase();
-      return {
-        id: item.id,
-        dateLabel: formatDate(item.date),
-        activityLabel: activityText[categoryKey] ?? `${item.category} Activity`,
-        category: item.category,
-        impact: getRecordImpact(item),
-      };
-    });
-  }, [filteredLogs]);
-
-  const trendDeltaText = useMemo(() => {
-    if (trendData.length < 2) return "0% decrease from last period";
-
-    const previous = trendData[trendData.length - 2].value;
-    const current = trendData[trendData.length - 1].value;
-
-    if (previous <= 0) return "0% decrease from last period";
-
-    const delta = ((previous - current) / previous) * 100;
-    return `${Math.max(0, Math.round(delta))}% decrease from last period`;
-  }, [trendData]);
-
-  const dominantCategory = summary.split[0];
-  const dominantPercent =
-    summary.totalCarbon > 0
-      ? Math.round(((dominantCategory?.value ?? 0) / summary.totalCarbon) * 100)
-      : 0;
-
-  const toggleCategory = (category: string) => {
-    setSelectedCategories((previous) => {
-      if (previous.includes(category)) {
-        const next = previous.filter((item) => item !== category);
-        return next.length === 0 ? [category] : next;
-      }
-      return [...previous, category];
-    });
-  };
-
-  const downloadBlob = (blob: Blob, filename: string) => {
-    const url = window.URL.createObjectURL(blob);
+  // CSV uses the same columns the CSV importer accepts (date, category key, value, unit) plus co2e_kg.
+  const handleExportCsv = () => {
+    const header = "date,category,value,unit,co2e_kg\n";
+    const rows = filteredLogs
+      .map((l) => `${l.date},${l.category},${l.value},${l.unit},${l.co2e_impact}`)
+      .join("\n");
+    const url = window.URL.createObjectURL(
+      new Blob([header + rows + "\n"], { type: "text/csv;charset=utf-8" }),
+    );
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = filename;
+    anchor.download = `sustainability-report-${localIsoDate()}.csv`;
     anchor.click();
     window.URL.revokeObjectURL(url);
   };
 
-  const handleExportCsv = async () => {
-    setIsExportingCsv(true);
-    try {
-      const header = "Date,Category,Value,Unit,CO2e Impact\n";
-      const rows = filteredLogs
-        .map(
-          (item) =>
-            `${item.date},${item.category},${item.value},${item.unit},${getRecordImpact(item)}`,
-        )
-        .join("\n");
-
-      const blob = new Blob([header + rows], {
-        type: "text/csv;charset=utf-8",
-      });
-      downloadBlob(
-        blob,
-        `sustainability-report-${localIsoDate()}.csv`,
-      );
-    } finally {
-      setIsExportingCsv(false);
-    }
-  };
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-8">
+        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-green-500" />
+      </div>
+    );
+  }
 
   if (loadError) {
     return <LoadError message={loadError} onRetry={loadData} />;
   }
 
+  if (logs.length === 0) {
+    return (
+      <div className="min-h-screen bg-zinc-50 p-6 lg:p-8">
+        <h1 className="text-4xl font-bold tracking-tight text-zinc-900">Reports</h1>
+        <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center">
+          <p className="text-lg font-semibold text-zinc-900">No entries yet</p>
+          <p className="mt-1 text-sm text-zinc-500">
+            Log some activity and your report will appear here.
+          </p>
+          <Link
+            to="/logs"
+            className="mt-4 inline-block rounded-xl bg-green-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-600"
+          >
+            Log activity
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-zinc-50 p-6">
+    <div className="min-h-screen bg-zinc-50 p-6 lg:p-8">
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[260px_1fr]">
         <aside className="space-y-4">
           <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <h3 className="text-lg font-semibold text-zinc-900">
-              Report Settings
-            </h3>
-            <p className="text-xs text-zinc-500">Configure data extraction</p>
-
-            <div className="mt-4 space-y-1 text-sm">
-              {[
-                { key: "standard", label: "Standard Report" },
-                { key: "audit", label: "Categorical Audit" },
-                { key: "trend", label: "Trend Analysis" },
-                { key: "history", label: "Export History" },
-              ].map((item) => (
-                <button
-                  key={item.key}
-                  onClick={() => setMode(item.key as ReportMode)}
-                  className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition ${
-                    mode === item.key
-                      ? "bg-green-100 text-green-700"
-                      : "text-zinc-600 hover:bg-zinc-100"
-                  }`}
-                >
-                  {mode === item.key ? (
-                    <Check size={14} />
-                  ) : (
-                    <Activity size={14} />
-                  )}
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
             <p className="text-xs font-semibold tracking-[0.14em] text-zinc-500 uppercase">
-              Date Range
+              Period
             </p>
-            <div className="mt-3 flex items-center justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700">
-              <span>{dateWindow}</span>
-              <CalendarDays size={14} className="text-zinc-400" />
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700">
+              <span>{period ?? "No records"}</span>
+              <CalendarDays size={14} className="shrink-0 text-zinc-400" />
             </div>
 
             <p className="mt-4 text-xs font-semibold tracking-[0.14em] text-zinc-500 uppercase">
-              Impact Categories
+              Categories
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {FILTER_CATEGORIES.map((item) => {
-                const active = selectedCategories.includes(item);
+              {categories.map((c) => {
+                const active = selectedKeys.includes(c.key);
                 return (
                   <button
-                    key={item}
-                    onClick={() => toggleCategory(item)}
+                    key={c.key}
+                    onClick={() => toggleCategory(c.key)}
+                    aria-pressed={active}
                     className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                       active
                         ? "bg-green-500 text-white"
                         : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
                     }`}
                   >
-                    {item}
+                    {c.label}
                   </button>
                 );
               })}
@@ -327,113 +203,60 @@ export default function Reports() {
           <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-zinc-200 bg-white px-5 py-4">
             <div>
               <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
-                Reports and Export Center
+                Reports
               </h1>
               <p className="text-sm text-zinc-500">
-                Live preview of your sustainability impact data.
+                Totals and splits computed from your logged entries.
               </p>
             </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={handleExportCsv}
-                disabled={isExportingCsv || loading}
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60"
-              >
-                <FileDown size={16} />
-                {isExportingCsv ? "Exporting..." : "Export CSV"}
-              </button>
-            </div>
+            <button
+              onClick={handleExportCsv}
+              disabled={filteredLogs.length === 0}
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-60"
+            >
+              <FileDown size={16} />
+              Export CSV
+            </button>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-            <div className="border-b border-zinc-100 px-5 py-3 text-[10px] font-semibold tracking-[0.14em] text-zinc-500 uppercase">
-              Interactive Report Preview
-            </div>
-
-            <div className="space-y-5 p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-4xl font-bold text-green-500">
-                    Impact Summary
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-700">
-                    Prepared for: Sustainability Officer
-                  </p>
-                  <p className="text-sm text-zinc-500">
-                    Reporting Period: {dateWindow}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-5xl font-bold text-zinc-900">
-                    {totalCarbonTons.toFixed(1)}
-                    <span className="text-lg font-medium text-zinc-500">
-                      {" "}
-                      tonsCO₂e
+          {filteredLogs.length === 0 ? (
+            <p className="rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-zinc-500">
+              No records for the current filters.
+            </p>
+          ) : (
+            <div className="space-y-5 rounded-2xl border border-zinc-200 bg-white p-5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-xl bg-zinc-50 p-4">
+                  <p className="text-xs text-zinc-500">Total emissions</p>
+                  <p className="text-4xl font-bold text-zinc-900">
+                    {totalKg.toFixed(2)}
+                    <span className="ml-1 text-base font-medium text-zinc-500">
+                      kg CO2e
                     </span>
                   </p>
-                  <p className="inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700">
-                    {trendDeltaText}
+                </div>
+                <div className="rounded-xl bg-zinc-50 p-4">
+                  <p className="text-xs text-zinc-500">Entries</p>
+                  <p className="text-4xl font-bold text-zinc-900">
+                    {filteredLogs.length}
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                <div className="rounded-xl bg-zinc-50 p-4">
-                  <div className="mb-2 inline-flex rounded-lg bg-green-100 p-2 text-green-600">
-                    <Leaf size={14} />
-                  </div>
-                  <p className="text-xs text-zinc-500">Total Savings</p>
-                  <p className="text-4xl font-bold text-zinc-900">
-                    {summary.totalCarbon.toFixed(1)}kg
-                  </p>
-                </div>
-                <div className="rounded-xl bg-zinc-50 p-4">
-                  <div className="mb-2 inline-flex rounded-lg bg-blue-100 p-2 text-blue-600">
-                    <Droplets size={14} />
-                  </div>
-                  <p className="text-xs text-zinc-500">Water Saved</p>
-                  <p className="text-4xl font-bold text-zinc-900">
-                    {summary.waterSaved.toFixed(1)}k L
-                  </p>
-                </div>
-                <div className="rounded-xl bg-zinc-50 p-4">
-                  <div className="mb-2 inline-flex rounded-lg bg-amber-100 p-2 text-amber-600">
-                    <Trash2 size={14} />
-                  </div>
-                  <p className="text-xs text-zinc-500">
-                    Diverted from Landfill
-                  </p>
-                  <p className="text-4xl font-bold text-zinc-900">
-                    {summary.wasteDiversionRate}%
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.5fr_0.9fr]">
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.3fr_1fr]">
                 <div>
                   <p className="mb-2 text-sm font-semibold text-zinc-800">
-                    Emissions Trend (Last 30 Days)
+                    Emissions by month
                   </p>
                   <div className="h-48 rounded-xl bg-zinc-50 p-3">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={trendData}>
+                      <LineChart data={monthly}>
+                        <XAxis dataKey="label" fontSize={10} tickLine={false} axisLine={false} />
                         <Tooltip
-                          contentStyle={{
-                            border: "1px solid #e4e4e7",
-                            borderRadius: "10px",
-                            backgroundColor: "#fff",
-                          }}
-                          formatter={(value) => {
-                            const numericValue =
-                              typeof value === "number"
-                                ? value
-                                : Number(value ?? 0);
-                            return [
-                              `${numericValue.toFixed(2)} kg CO2e`,
-                              "Impact",
-                            ];
-                          }}
+                          formatter={(value) => [
+                            `${Number(value ?? 0).toFixed(2)} kg CO2e`,
+                            "Total",
+                          ]}
                         />
                         <Line
                           type="monotone"
@@ -449,122 +272,89 @@ export default function Reports() {
 
                 <div>
                   <p className="mb-2 text-sm font-semibold text-zinc-800">
-                    Category Split
+                    Category split
                   </p>
-                  <div className="flex h-48 items-center justify-center rounded-xl bg-zinc-50">
-                    <div className="relative h-full w-full">
-                      <div className="absolute inset-0 z-10 flex items-center justify-center">
-                        <div className="text-center">
-                          <p className="text-3xl font-bold text-zinc-900">
-                            {dominantPercent}%
-                          </p>
-                          <p className="text-xs text-zinc-500">
-                            {dominantCategory?.category ?? "Energy"}
-                          </p>
-                        </div>
-                      </div>
+                  <div className="grid grid-cols-[120px_1fr] items-center gap-3 rounded-xl bg-zinc-50 p-3">
+                    <div className="h-28">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
-                            data={summary.split}
+                            data={split}
                             dataKey="value"
                             nameKey="category"
-                            innerRadius={52}
-                            outerRadius={74}
+                            innerRadius={28}
+                            outerRadius={52}
                             stroke="none"
                           >
-                            {summary.split.map((_, index) => (
-                              <Cell
-                                key={`slice-${index}`}
-                                fill={
-                                  IMPACT_COLORS[index % IMPACT_COLORS.length]
-                                }
-                              />
+                            {split.map((_, index) => (
+                              <Cell key={index} fill={COLORS[index % COLORS.length]} />
                             ))}
                           </Pie>
                         </PieChart>
                       </ResponsiveContainer>
                     </div>
+                    <ul className="space-y-1 text-sm">
+                      {split.map((item, index) => (
+                        <li key={item.category} className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-2 text-zinc-700">
+                            <span
+                              className="h-2.5 w-2.5 rounded-full"
+                              style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                            />
+                            {item.category}
+                          </span>
+                          <span className="font-semibold text-zinc-900">
+                            {item.value.toFixed(2)} kg
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </div>
 
               <div>
                 <p className="mb-2 text-sm font-semibold text-zinc-800">
-                  Recent Activity Logs
+                  Entries (newest first)
                 </p>
                 <table className="w-full text-left">
                   <thead className="border-b border-zinc-100 text-xs text-zinc-500">
                     <tr>
                       <th className="py-2 font-medium">Date</th>
-                      <th className="py-2 font-medium">Action/Activity</th>
                       <th className="py-2 font-medium">Category</th>
-                      <th className="py-2 text-right font-medium">
-                        Impact Value
-                      </th>
+                      <th className="py-2 font-medium">Amount</th>
+                      <th className="py-2 text-right font-medium">CO2e</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100">
-                    {activityRows.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={4}
-                          className="py-4 text-center text-sm text-zinc-500"
-                        >
-                          No records available for the current filters.
+                    {filteredLogs.slice(0, PREVIEW_ROWS).map((log) => (
+                      <tr key={log.id}>
+                        <td className="py-3 text-sm text-zinc-700">{formatDate(log.date)}</td>
+                        <td className="py-3 text-sm text-zinc-900">{labelFor(log.category)}</td>
+                        <td className="py-3 text-sm text-zinc-700">
+                          {log.value} {log.unit}
+                        </td>
+                        <td className="py-3 text-right text-sm font-semibold text-zinc-900">
+                          {log.co2e_impact.toFixed(2)} kg
                         </td>
                       </tr>
-                    ) : (
-                      activityRows.map((item) => {
-                        const key = item.category.toLowerCase();
-                        return (
-                          <tr key={item.id}>
-                            <td className="py-3 text-sm text-zinc-700">
-                              {item.dateLabel}
-                            </td>
-                            <td className="py-3 text-sm text-zinc-900">
-                              {item.activityLabel}
-                            </td>
-                            <td className="py-3">
-                              <span
-                                className={`rounded px-2 py-1 text-[10px] font-semibold uppercase ${
-                                  categoryBadgeClass[key] ??
-                                  "bg-zinc-100 text-zinc-700"
-                                }`}
-                              >
-                                {item.category}
-                              </span>
-                            </td>
-                            <td className="py-3 text-right text-sm font-semibold text-green-600">
-                              -{item.impact.toFixed(1)}kg CO₂
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
+                    ))}
                   </tbody>
                 </table>
+                {filteredLogs.length > PREVIEW_ROWS && (
+                  <p className="mt-2 text-xs text-zinc-500">
+                    Showing {PREVIEW_ROWS} of {filteredLogs.length} entries. The CSV has all of them.
+                  </p>
+                )}
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center justify-between border-t border-zinc-100 px-5 py-3 text-[10px] font-semibold tracking-[0.14em] text-zinc-500 uppercase">
-              <p>© 2024 Sustainability Tracker Dashboard</p>
-              <p>
-                Report generated on: {new Date().toLocaleDateString()}{" "}
-                {new Date().toLocaleTimeString()}
+              <p className="border-t border-zinc-100 pt-3 text-xs text-zinc-500">
+                Generated {new Date().toLocaleString()}. CO2e is an estimate (quantity x category factor).
               </p>
             </div>
-          </div>
+          )}
         </section>
       </div>
-
-      {loading && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/10 backdrop-blur-[1px]">
-          <div className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-zinc-700 shadow">
-            Loading report data...
-          </div>
-        </div>
-      )}
     </div>
   );
 }
