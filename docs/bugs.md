@@ -12,7 +12,7 @@ Re-run the script after every fix. Goal: 39/39.
 | S3 | High | Weak passwords accepted (`"1"`). Django validators are not called in `RegisterSerializer`. | smoke FAIL | D10 (FIXED, 37/39) |
 | S4 | High | `DEBUG=True` by default (404 page leaks URLconf). CORS allows any origin. `ALLOWED_HOSTS=*`. `SECRET_KEY` has a fallback. | smoke: DEBUG and CORS FAIL | D5 (FIXED, 26/39) |
 | S5 | Med | Upload accepts any file. `file_type` is chosen by the client. | smoke: `.exe` accepted | D13 (FIXED, 39/39) |
-| S6 | Med | `forgot-password` sends nothing. Fake feature. | code read | D15 |
+| S6 | Med | `forgot-password` sends nothing. Fake feature. | code read | D15 (FIXED: endpoint, URL and smoke check deleted; smoke 38/38) |
 | S7 | Low | Two login routes (`/auth/login/`, `/accounts/login/`). Register reveals which emails exist. | code read | D8/D10 |
 
 ## Data correctness
@@ -36,7 +36,7 @@ Re-run the script after every fix. Goal: 39/39.
 | ID | Sev | Problem | Fix |
 |---|---|---|---|
 | F1 | Med | Route guard checks a `localStorage` flag (`isAuthenticated`), not token validity. | D16 |
-| F2 | Med | Fake pages: Community, Notifications, Goals, SetGoals (saves to localStorage only). | D15 |
+| F2 | Med | Fake pages: Community, Notifications, Goals, SetGoals (saves to localStorage only). | D15 (FIXED: pages, routes and links deleted, plus Settings and ForgotPassword) |
 | F3 | Low | Login failure uses `alert()`. | D17 |
 
 ## Frontend contract audit (Day 14, static + real requests)
@@ -46,7 +46,7 @@ Existing items F1 (route guard), F2 (fake pages), F3 (login alert) stay as liste
 
 | ID | file:line | Frontend assumes | Backend does (checked) | Sev | Fix day (proposed) | Status |
 |---|---|---|---|---|---|---|
-| F4 | `Logs.tsx:491`, `services/emissions.ts:19-20` | `co2e_impact` / `value` are numbers: `(log.co2e_impact \|\| log.value).toFixed(1)` | `GET /api/emissions/` returns both as JSON **strings** (`"8.6800"`). `"x".toFixed` is not a function, so the Logs page throws when it renders the first saved record. No error boundary exists, so the whole app tree unmounts. Dashboard and Reports wrap with `Number()` and are fine. | High | D15 (first item) | VERIFIED data type + line; crash itself not seen in a browser |
+| F4 | `Logs.tsx:491`, `services/emissions.ts:19-20` | `co2e_impact` / `value` are numbers: `(log.co2e_impact \|\| log.value).toFixed(1)` | `GET /api/emissions/` returns both as JSON **strings** (`"8.6800"`). `"x".toFixed` is not a function, so the Logs page throws when it renders the first saved record. No error boundary exists, so the whole app tree unmounts. Dashboard and Reports wrap with `Number()` and are fine. | High | D15 (FIXED: `emissionsApi` converts to numbers; Logs.tsx:491 simplified; seen working in a real browser with 4 records) | VERIFIED data type + line; crash itself not seen in a browser |
 | F5 | `Logs.tsx:93, 298, 171-181` | Bike/Walk (or distance 0) can be saved with value 0 | `POST` with value 0 returns 400 `{"value":["Value must be greater than 0."]}` (D10 rule). UI shows only "Failed to save entry". A zero-emission commute can never be logged. | High | D15/D17 (needs your decision: skip save or allow 0?) | VERIFIED |
 | F6 | `AddLogForm.tsx:84`, `Dashboard.tsx:511-513` | "Emission Value (kg CO2e)" is the final CO2e | `value` is the activity amount (km, kWh, kg); server multiplies by the factor. Entering 10 "kg CO2e" for Transport stores co2e 2.1. Unit is never shown. | High | D17 (label + unit from `/api/categories/`) | VERIFIED (request) |
 | F7 | `api.ts:27-32, 54-59`, `App.tsx:25-26` | Clearing tokens on 401 is enough | Refresh endpoint matches (`POST /api/auth/refresh/` returns `{"access"}`; bad token returns 401 JSON). But after a failed refresh the interceptor only clears storage: no redirect. With a stale `isAuthenticated` flag the guard still renders the page, requests 401, pages only `console.error`, user sees an empty dashboard. Overlaps F1. | Med | D16 | VERIFIED (code + endpoint shape) |
@@ -56,11 +56,11 @@ Existing items F1 (route guard), F2 (fake pages), F3 (login alert) stay as liste
 | F11 | `Reports.tsx:131-134, 138-153`; `Dashboard.tsx:42, 243-247, 267-269`; `Logs.tsx:141, 226-233` | Derived numbers are real | "Water saved" = energy value x 0.48; "waste diversion" = share of waste records; "eco score" = made-up formula; fallback tip "save 5.2 kg" shown when no advice was requested; "45% accuracy" tip; fixed daily goal 12 kg / limit 20 kg. None come from data or sources. | Med | D15 (remove or label) / D18 | VERIFIED |
 | F12 | `Logs.tsx:98-129` | Form inputs are measured activity | Food = 6.2/4.1/2.8 kg constants by diet; Waste = `4 - actions x 0.9`; "renewable" multiplies kWh by 0.7 (changes the amount, not the factor); Transit = distance x 0.6. The saved `value` is an invented number, so CO2e is only as good as these guesses. Needs a product decision, not just a bug fix. | Med | Your decision (not in plan) | VERIFIED |
 | F13 | `CategoryDonut.tsx:72-74, 93`; `Reports.tsx:127, 494` | Category names | Backend returns lowercase (`energy`, `transport`). All colour/badge/label maps and filters in Dashboard/Reports lowercase before lookup (`Dashboard.tsx:455`, `Reports.tsx:98-100, 178`), so **nothing breaks**. Cosmetic only: donut legend and tooltip show `energy`. UI cannot log `fuel` or `water` (backend has them; CSV can). `KPI /category/` returns `{category, value}` as Dashboard reads. | Low | D17 | VERIFIED (request + read). Suspected capitalisation bug: NOT found |
-| F14 | `AIInsights.tsx:29-127, 143, 191-226` | AI page shows real analysis | Hardcoded recommendations and plan; "AI model updated 2 hours ago" is a constant; chat is fake (`initialChat` says "I've analyzed your utility bills"; every message gets the same canned reply, line 223). Only "Regenerate" calls `/kpis/ai_advice/` (real, rule-based). | Med | D18 label rule-based / D20 | VERIFIED |
-| F15 | `Settings.tsx:40-41, 192, 73` | Settings show the user | Hardcoded "Alex Green / alex.green@eco-workspace.com"; avatar loaded from third-party `api.dicebear.com` (a request to an outside service on every visit). No API calls at all. | Low | D15 | VERIFIED |
+| F14 | `AIInsights.tsx:29-127, 143, 191-226` | AI page shows real analysis | Hardcoded recommendations and plan; "AI model updated 2 hours ago" is a constant; chat is fake (`initialChat` says "I've analyzed your utility bills"; every message gets the same canned reply, line 223). Only "Regenerate" calls `/kpis/ai_advice/` (real, rule-based). | Med | D18 (OPEN: nothing removed in D15; AIInsights untouched) | VERIFIED |
+| F15 | `Settings.tsx:40-41, 192, 73` | Settings show the user | Hardcoded "Alex Green / alex.green@eco-workspace.com"; avatar loaded from third-party `api.dicebear.com` (a request to an outside service on every visit). No API calls at all. | Low | D15 (FIXED: Settings page and route deleted) | VERIFIED |
 | F16 | `Login.tsx:17-27`, `api.ts:15-60` | A 401 on login means bad password | The response interceptor treats any 401 as "token expired". If a stale `refreshToken` is still in localStorage, a failed login first triggers a refresh attempt. Probably harmless, not run. | Low | D16 | SUSPECTED |
 
-### Pages and routes with hardcoded/mock data (D15 delete list)
+### Pages and routes with hardcoded/mock data (D15: all deleted except AIInsights, see D18)
 | Page | Evidence | Route (`App.tsx`) |
 |---|---|---|
 | Community | `Community.tsx:58` `friendActivity` array, no API | :62 |
@@ -91,3 +91,9 @@ Contract tests that guard the parts that do match: `backend/core/tests/test_fron
 | Reports: filters, CSV export, PDF download | |
 | Settings loads | |
 | Expired token behaviour | |
+
+## D15 notes
+- Deleted pages leave no route: any unknown URL (e.g. `/settings`) now renders a completely blank page (no catch-all route). Add a "not found" route in D17.
+- Still fake after D15: Topbar search box (does nothing), Landing page marketing copy, Dashboard/Reports/Logs/AIInsights content (F10, F11, F12, F14), Dashboard `Add New Log` form (F6).
+- Orphans that already existed (not caused by D15, not deleted): `components/cards/KpiCard.tsx`, `hooks/useDarkMode.ts`, `styles/globals.css`, `App.css`.
+- Browser check (D15): Chrome DevTools in an isolated profile, real API, seeded user. Routes /login /signup /landing /dashboard /logs /reports /ai-insights loaded with no console errors; /dashboard and /reports show a recharts "width(-1)" warning that existed before. Not a full UI pass (that is D21, yours).

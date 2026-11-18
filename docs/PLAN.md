@@ -19,8 +19,9 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D12 | DONE | 50 tests total (~6.4 s). Added validation (POST+PATCH), CRUD, file ownership, misc endpoints, KPI grouping, ai_advice cases, PDF-with-data. C5 fixed (real days in last month). 7 mutation checks. Smoke 37/39. |
 | D13 | DONE | CSV only (server-derived read-only `file_type`), max 2 MB / 5,000 rows, UTF-8 + header check, all-or-nothing import reusing `EmissionRecordSerializer`, `UploadedFile.status/error/rows_imported` (migration 0007), idempotent task with logging. pandas and pdfplumber/pdf_parser removed. 71 tests (~9.6 s), smoke 39/39 (bad-CSV check now polls `/api/files/<id>/`). No upload UI exists (not built). Existing 33 dev upload rows show status `pending` (old rows, never re-run). |
 | D14 | DONE (buffer day) | Frontend contract audit added to bugs.md (F4-F16, static, NOT the UI pass), 8 contract tests (79 total), no production code changed. Week-2 checkpoint: tests PASS (79), isolation PASS, UI pass NOT DONE (yours), factor sources NOT DONE (yours). See docs/week2-summary.md. |
-| D15 | IN PROGRESS | Gate released by user 2026-11-18. UI pass moved to D21 (baseline pages are being rewritten). Scope: F4 fix, error boundary, delete fake pages/Settings/forgot-password (backend too). |
-| D16+ | TODO | |
+| D15 | DONE | UI pass moved to D21 (baseline pages are being rewritten). F4 fixed in `emissionsApi`; top-level error boundary; deleted Community, Notifications, Goals, SetGoals, Settings, ForgotPassword (+ routes/links) and backend forgot-password (S6). 79 tests OK, smoke 38/38, build+lint pass. |
+| D16 | NEXT | Logs rewrite from /api/categories/ (F5, F10, F12, F13); fix Dashboard add-log form (F6). |
+| D17+ | TODO | |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
