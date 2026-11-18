@@ -1,6 +1,6 @@
 import shutil
 import tempfile
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -70,14 +70,14 @@ class UploadTests(TestCase):
 
     # ---- all-or-nothing, same rules as the API
     def test_one_bad_row_imports_nothing_and_error_names_the_row(self):
-        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        too_far = (datetime.now(timezone.utc).date() + timedelta(days=2)).isoformat()
         wrong_unit = "L" if UNIT != "L" else "kWh"
         bad_rows = {
             "negative value": f"{TODAY},{CAT},-5,{UNIT}",
             "zero value": f"{TODAY},{CAT},0,{UNIT}",
             "unknown category": f"{TODAY},banana,5,x",
             "wrong unit": f"{TODAY},{CAT},5,{wrong_unit}",
-            "future date": f"{tomorrow},{CAT},5,{UNIT}",
+            "future date": f"{too_far},{CAT},5,{UNIT}",
             "bad date": f"not-a-date,{CAT},5,{UNIT}",
             "non-numeric value": f"{TODAY},{CAT},abc,{UNIT}",
         }

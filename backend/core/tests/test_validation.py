@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -46,11 +46,14 @@ class EmissionValidationTests(TestCase):
         self.assertEqual(self.post(value="1000000").status_code, 201)
         self.assertEqual(self.patch(value="1000000").status_code, 200)
 
-    def test_future_date_is_rejected_but_today_passes(self):
-        tomorrow = (date.today() + timedelta(days=1)).isoformat()
-        self.assert_field_error(self.post(date=tomorrow), "date")
-        self.assert_field_error(self.patch(date=tomorrow), "date")
-        self.assertEqual(self.post(date=date.today().isoformat()).status_code, 201)
+    def test_date_up_to_utc_tomorrow_is_accepted_and_later_is_rejected(self):
+        utc_today = datetime.now(timezone.utc).date()
+        for ok in (utc_today, utc_today + timedelta(days=1)):
+            self.assertEqual(self.post(date=ok.isoformat()).status_code, 201)
+            self.assertEqual(self.patch(date=ok.isoformat()).status_code, 200)
+        for bad in (utc_today + timedelta(days=2), date(2099, 1, 1)):
+            self.assert_field_error(self.post(date=bad.isoformat()), "date")
+            self.assert_field_error(self.patch(date=bad.isoformat()), "date")
 
     def test_wrong_unit_for_the_category_is_rejected_with_a_unit_error(self):
         self.assert_field_error(self.post(unit="not-a-unit"), "unit")

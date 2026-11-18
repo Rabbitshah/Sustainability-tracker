@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import datetime, timedelta, timezone
 
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -37,7 +37,8 @@ class EmissionRecordSerializer(serializers.ModelSerializer):
         return value
 
     def validate_date(self, value):
-        if value > date.today():
+        # +1 day of slack: a user ahead of UTC can already be on "tomorrow" in UTC.
+        if value > datetime.now(timezone.utc).date() + timedelta(days=1):
             raise serializers.ValidationError("Date cannot be in the future.")
         return value
 
