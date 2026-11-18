@@ -214,9 +214,6 @@ s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
 check("non-csv/pdf extension rejected (400)", s == 400, f"got {s}")
 
 # ---------- misc config / security ----------
-s, t, _ = call("POST", "/api/accounts/forgot-password/", {"email": ea})
-check("forgot-password responds 200", s == 200, s)
-note("forgot-password only checks the email exists; it sends nothing. Fake feature.")
 s, t, _ = call("GET", "/api/this-route-does-not-exist/")
 check("DEBUG off (404 page does not leak URLconf)", b"URLconf" not in t, "debug 404 page is visible")
 s, t, h = call("GET", "/api/health/", headers={"Origin": "http://evil.example"})

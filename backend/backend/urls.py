@@ -23,7 +23,6 @@ from rest_framework_simplejwt.views import (
 )
 from core.views import (
     register_user,
-    forgot_password,
 )
 from django.conf import settings
 from django.conf.urls.static import static
@@ -38,7 +37,6 @@ urlpatterns = [
 
     path('api/accounts/login/', TokenObtainPairView.as_view(), name='accounts_login'),
     path('api/accounts/register/', register_user, name='accounts_register'),
-    path('api/accounts/forgot-password/', forgot_password, name='accounts_forgot_password'),
     
     path('api-auth/', include('rest_framework.urls')),
 

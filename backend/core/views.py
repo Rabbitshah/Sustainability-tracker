@@ -8,7 +8,6 @@ from django.db.models import Sum
 from django.db.models.functions import TruncMonth
 from django.http import FileResponse
 from rest_framework_simplejwt.tokens import RefreshToken
-from django.contrib.auth.models import User
 
 from .utils import generate_emission_insight
 from .reports import generate_pdf_report 
@@ -61,20 +60,6 @@ def categories_list(request):
         [{"key": k, "unit": v["unit"], "factor": float(v["factor"])} for k, v in CATEGORIES.items()]
     )
 
-
-@api_view(["POST"])
-@permission_classes([AllowAny])
-def forgot_password(request):
-    email = str(request.data.get("email", "")).strip().lower()
-    if email:
-        User.objects.filter(email__iexact=email).exists()
-
-    return Response(
-        {
-            "message": "If an account exists for this email, reset instructions have been sent."
-        },
-        status=status.HTTP_200_OK,
-    )
 
 class CompanyViewSet(viewsets.ModelViewSet):
     queryset = Company.objects.none()
