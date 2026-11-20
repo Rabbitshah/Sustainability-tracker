@@ -141,7 +141,7 @@ CSRF_TRUSTED_ORIGINS = _env_list(
     ["http://localhost:5173", "http://127.0.0.1:5173"],
 )
 
-# Increase upload limits for large CSV/PDF files (10MB)
+# Django request-size limits (10MB); the CSV upload itself is capped at 2 MB in the serializer
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10485760
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10485760
 

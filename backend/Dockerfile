@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
 
 # 2. Install system-level dependencies 
-# Added build-essential for potential C-extensions in PDF/CSV libraries
+# build-essential for packages that compile C extensions
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
