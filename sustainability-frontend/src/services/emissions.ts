@@ -30,7 +30,14 @@ const toRecord = (raw: RawEmissionRecord): EmissionRecord => ({
   co2e_impact: Number(raw.co2e_impact),
 });
 
-export type CategoryInfo = { key: string; label: string; unit: string; factor: number };
+export type CategoryInfo = {
+  key: string;
+  label: string;
+  unit: string;
+  factor: number;
+  source: string;
+  source_url: string;
+};
 
 export const categoriesApi = {
   list: async () => {

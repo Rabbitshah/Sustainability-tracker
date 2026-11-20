@@ -179,9 +179,24 @@ export default function Logs() {
                       <p className="text-xs text-zinc-500">
                         {c.factor} kg CO2e per {c.unit}
                       </p>
+                      <p className="mt-1 text-xs break-words text-zinc-400">
+                        Source: {c.source}
+                      </p>
                     </button>
                   ))}
                 </div>
+                {selected && (
+                  <p className="mt-2 text-xs text-zinc-500">
+                    <a
+                      href={selected.source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium underline"
+                    >
+                      Open source for {selected.label}
+                    </a>
+                  </p>
+                )}
               </fieldset>
 
               <div className="grid gap-4 sm:grid-cols-3">
