@@ -21,10 +21,10 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="flex min-h-screen w-72 flex-col border-r border-slate-100 bg-white px-5 py-6 transition-colors duration-300">
+    <aside className="flex w-full flex-col border-b border-slate-100 bg-white px-5 py-3 transition-colors duration-300 md:min-h-screen md:w-72 md:border-r md:border-b-0 md:py-6">
       <button
         onClick={() => navigate("/dashboard")}
-        className="mb-8 flex items-center gap-2 text-left"
+        className="mb-3 flex items-center gap-2 text-left md:mb-8"
       >
         <div className="h-10 w-10 rounded-xl bg-green-500 shadow-lg shadow-green-500/20" />
         <div>
@@ -37,7 +37,7 @@ export default function Sidebar() {
         </div>
       </button>
 
-      <nav className="space-y-1 flex-1">
+      <nav className="flex flex-row gap-1 md:flex-1 md:flex-col md:space-y-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -45,7 +45,7 @@ export default function Sidebar() {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all
+                `flex items-center gap-2 px-3 py-2 md:gap-3 md:px-4 md:py-3 rounded-xl text-sm font-medium transition-all
                  ${
                    isActive
                      ? "bg-green-50 text-green-700 shadow-sm"
@@ -60,7 +60,7 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="mt-6 space-y-3 border-t border-slate-100 pt-6">
+      <div className="mt-6 hidden space-y-3 border-t border-slate-100 pt-6 md:block">
         <button
           onClick={handleLogout}
           className="flex w-full items-center gap-2 text-left text-sm text-red-600 transition-colors hover:text-red-700"

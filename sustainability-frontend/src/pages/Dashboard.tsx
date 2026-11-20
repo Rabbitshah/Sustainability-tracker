@@ -324,6 +324,7 @@ export default function Dashboard() {
             </Link>
           </div>
 
+          <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead className="border-b border-zinc-100 bg-zinc-50 text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
               <tr>
@@ -359,6 +360,7 @@ export default function Dashboard() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>
