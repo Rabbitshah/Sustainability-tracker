@@ -2,8 +2,8 @@ import { useMemo, useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, FileDown } from "lucide-react";
 import {
-  LineChart,
-  Line,
+  BarChart,
+  Bar,
   XAxis,
   ResponsiveContainer,
   Tooltip,
@@ -252,7 +252,7 @@ export default function Reports() {
                   </p>
                   <div className="h-48 rounded-xl bg-zinc-50 p-3">
                     <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={monthly}>
+                      <BarChart data={monthly}>
                         <XAxis dataKey="label" fontSize={10} tickLine={false} axisLine={false} />
                         <Tooltip
                           formatter={(value) => [
@@ -260,14 +260,8 @@ export default function Reports() {
                             "Total",
                           ]}
                         />
-                        <Line
-                          type="monotone"
-                          dataKey="value"
-                          stroke="#22c55e"
-                          strokeWidth={3}
-                          dot={{ r: 3, fill: "#22c55e" }}
-                        />
-                      </LineChart>
+                        <Bar dataKey="value" fill="#22c55e" radius={[4, 4, 0, 0]} maxBarSize={48} />
+                      </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
