@@ -4,13 +4,13 @@ from decimal import Decimal, ROUND_HALF_UP
 # Served to the frontend at GET /api/categories/ so the UI never keeps its own copy.
 # Factors are sourced and verified (D20). `source` is shown in the UI; keep it short.
 _UK = "UK DESNZ/DEFRA GHG conversion factors 2026"
-_UK_URL = "https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting"
+_UK_URL = "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026"
 
 CATEGORIES = {
     'energy': {
         'label': 'Electricity (India grid)', 'unit': 'kWh', 'factor': Decimal('0.727'),
         'source': 'CEA India, CO2 Baseline Database, weighted average FY 2023-24',
-        'source_url': 'https://cea.nic.in/cdm-co2-baseline-view?mappingId=234&lang=en',
+        'source_url': 'https://cea.nic.in/api/cdm-report-version/view-pdf/en/76',
     },
     'fuel': {
         'label': 'Petrol', 'unit': 'L', 'factor': Decimal('2.075'),
