@@ -24,7 +24,7 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D17 | DONE | Server accepts date <= UTC today+1 (80 tests, boundary mutation-checked); frontend uses the local date; one shared token refresh, redirect to /login on failure, guard checks the JWT pair (`isAuthenticated` removed); Dashboard/Reports error + Retry, real Login messages, PDF button deleted; `VITE_API_URL` + `.env.example`; not-found route; Topbar search deleted. Browser walkthrough a-g all PASS (see bugs.md). F1, F3, F7, F8, F9, F16, F17 fixed. |
 | D18 | DONE | Insight text audited (only figures from the user's records; empty account gets one sentence, no numbers), API ordering date desc + id desc (F18), PDF label "Rule-based insight". Dashboard: real data only, empty state, Rule-based insight card; AIInsights page+route deleted; Login/Signup fake buttons/claims removed (F19); orphan files deleted. 83 tests, smoke 38/38, 3 mutation checks. F11 partial (Reports open), F14, F18, F19 fixed. |
 | D19 | DONE | Reports rebuilt on real data (API labels, filters by key, newest first, CSV `date,category,value,unit,co2e_kg`, half-up rounding). Server decides month-over-month fairness: >= 7 distinct logged days last month (`/kpis/comparison/`, insight text); Dashboard "% vs yesterday" removed. `download_report` endpoints, `reports.py`, their tests and reportlab deleted. Signup footer removed. 87 tests, smoke 38/38, 2 mutation checks on the 7-day rule. F10, F11, F13 fixed. New: F21 Landing claims. |
-| D20 | TODO | Factor-sourcing day (user + Claude). No code before sources are agreed. |
+| D20 | IN PROGRESS | Factor-sourcing day: 5 sourced factors, Food dropped, source line on Logs cards (decisions below). |
 | D21+ | TODO | D21 buffer, final walkthrough, deploy go/no-go, user visual check; then Week 4. |
 
 ## Decisions
@@ -43,7 +43,6 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - The SERVER decides whether the comparison is valid and returns it in /kpis/ (additive fields, e.g. `last_month_days_logged` and a boolean). The frontend does not recompute it.
 - The `download_report` endpoint, its URL, its tests and the reportlab dependency are DELETED. Reports has CSV export.
 - Signup footer: remove the year.
-- D20 is the factor-sourcing day (user and Claude, in chat). `conversions.py` factors are not touched before then.
 - D18 is split (decided 2026-11-19): D18 = Dashboard honesty, insight text, AIInsights page deleted, F18, F19, orphan files. D19 = Reports (F10, F11, F13, F14 as it applies to Reports). D20 skipped (no LLM). Week 3 now ends at D21.
 - Dashboard: delete eco score, "Daily Goal Met", the fixed 12 kg goal and every invented number. No replacement goal feature. "AI Personal Insight" becomes "Rule-based insight" and shows only the real `/kpis/ai_advice/` text; with no data one plain sentence, no numbers.
 - AIInsights page, its route and its sidebar item are deleted; the Dashboard insight card is the only place the insight shows.
@@ -55,6 +54,15 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - The PDF export button is DELETED (it downloaded a .txt). No replacement.
 - The user deletes `backend/tokens.txt` and `backend/media/uploads/tokens.txt` themselves; Claude does not touch them.
 - Product rules: `value` is always an activity QUANTITY (the server multiplies by the factor). Transport = "car km (average)": no Bike/Walk/Metro modes. `value` must stay > 0; the UI blocks 0 with a message.
+- D20 factors (decided 2026-11-21, sourced and verified by the user). Food category DROPPED ("1 kg of food" has no honest single factor). Factors as Decimal strings, full precision:
+  - energy 0.727 kg CO2/kWh: Central Electricity Authority (India), CO2 Baseline Database for the Indian Power Sector, weighted average, FY 2023-24.
+  - fuel 2.075 kg CO2e/L: petrol (average biofuel blend), UK DESNZ/DEFRA GHG conversion factors 2026.
+  - transport 0.16591 kg CO2e/km: average car (unknown fuel), same UK 2026 set.
+  - water 0.19130 kg CO2e/m3: water supply, same UK 2026 set.
+  - waste 0.49729 kg CO2e/kg (497.28993 per tonne): household residual waste to landfill, same UK 2026 set.
+- D20 labels (keys unchanged): energy "Electricity (India grid)", fuel "Petrol", waste "Household waste (landfill)", transport "Car travel (average)", water "Mains water".
+- D20: each `CATEGORIES` entry gets `source` (short text: name and year) and `source_url`, both served by `/api/categories/`; Logs cards show the source line under the factor. Three factors have 5 decimals, so `co2e_impact` goes to 5 decimal places (migration) so a 1-unit entry stores the factor exactly.
+- Moved to D21: Landing page false claims (F21), stray Dockerfile/settings PDF comments, unused `/kpis/monthly/` endpoint (delete with its tests if nothing calls it; show the grep), and the UK-factors-in-an-India-app caveat in `docs/KNOWN-LIMITATIONS.md` (not in code).
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
 ## NOT doing
