@@ -6,6 +6,7 @@ import {
   Area,
   AreaChart,
 } from "recharts";
+import { formatKg } from "../../services/format";
 
 type Props = {
   data: { label: string; value: number }[];
@@ -26,7 +27,7 @@ export default function TrendChart({ data, total }: Props) {
         </div>
         <div className="text-right">
           <p className="text-4xl font-bold text-zinc-900 transition-colors">
-            {total.toFixed(1)} kg
+            {formatKg(total, 1)} kg
           </p>
         </div>
       </div>
@@ -58,7 +59,7 @@ export default function TrendChart({ data, total }: Props) {
               formatter={(value) => {
                 const numericValue =
                   typeof value === "number" ? value : Number(value ?? 0);
-                return [`${numericValue.toFixed(2)} kg CO2e`, "Impact"];
+                return [`${formatKg(numericValue)} kg CO2e`, "Impact"];
               }}
             />
             <Area

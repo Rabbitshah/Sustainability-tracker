@@ -20,14 +20,10 @@ import {
 import { localIsoDate } from "../services/localDate";
 import { describeLoadError } from "../services/errors";
 import LoadError from "../components/ui/LoadError";
+import { formatKg } from "../services/format";
 
 const COLORS = ["#22c55e", "#16a34a", "#15803d", "#86efac", "#3b82f6", "#f59e0b"];
 const PREVIEW_ROWS = 10;
-
-// Round half-up to 2 decimals. Plain toFixed(2) turns 29.595 into "29.59" (binary float), so
-// the total would not match the sum of the rounded rows.
-const fmt2 = (value: number) =>
-  (Math.round(Number((value * 100).toPrecision(12))) / 100).toFixed(2);
 
 const formatDate = (isoDate: string) =>
   new Date(`${isoDate}T00:00:00`).toLocaleDateString(undefined, {
@@ -115,7 +111,7 @@ export default function Reports() {
     });
     return Array.from(byMonth.entries())
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([label, value]) => ({ label, value: Number(value.toFixed(2)) }));
+      .map(([label, value]) => ({ label, value: Number(formatKg(value)) }));
   }, [filteredLogs]);
 
   // CSV uses the same columns the CSV importer accepts (date, category key, value, unit) plus co2e_kg.
@@ -234,7 +230,7 @@ export default function Reports() {
                 <div className="rounded-xl bg-zinc-50 p-4">
                   <p className="text-xs text-zinc-500">Total emissions</p>
                   <p className="text-4xl font-bold text-zinc-900">
-                    {fmt2(totalKg)}
+                    {formatKg(totalKg)}
                     <span className="ml-1 text-base font-medium text-zinc-500">
                       kg CO2e
                     </span>
@@ -259,7 +255,7 @@ export default function Reports() {
                         <XAxis dataKey="label" fontSize={10} tickLine={false} axisLine={false} />
                         <Tooltip
                           formatter={(value) => [
-                            `${Number(value ?? 0).toFixed(2)} kg CO2e`,
+                            `${formatKg(Number(value ?? 0))} kg CO2e`,
                             "Total",
                           ]}
                         />
@@ -309,7 +305,7 @@ export default function Reports() {
                             {item.category}
                           </span>
                           <span className="font-semibold text-zinc-900">
-                            {fmt2(item.value)} kg
+                            {formatKg(item.value)} kg
                           </span>
                         </li>
                       ))}
@@ -340,7 +336,7 @@ export default function Reports() {
                           {log.value} {log.unit}
                         </td>
                         <td className="py-3 text-right text-sm font-semibold text-zinc-900">
-                          {fmt2(log.co2e_impact)} kg
+                          {formatKg(log.co2e_impact)} kg
                         </td>
                       </tr>
                     ))}

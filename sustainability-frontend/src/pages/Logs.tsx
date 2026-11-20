@@ -6,6 +6,7 @@ import {
   type EmissionRecord,
 } from "../services/emissions";
 import { localIsoDate } from "../services/localDate";
+import { formatKg } from "../services/format";
 
 const todayIso = () => localIsoDate();
 
@@ -79,7 +80,7 @@ export default function Logs() {
   const amount = Number(quantity);
   const preview =
     selected && quantity.trim() !== "" && Number.isFinite(amount) && amount > 0
-      ? (amount * selected.factor).toFixed(2)
+      ? formatKg(amount * selected.factor)
       : null;
 
   const labelFor = (key: string) =>
@@ -110,7 +111,7 @@ export default function Logs() {
         date,
       });
       setSaved(
-        `Saved ${record.value} ${record.unit} of ${selected.label}: ${record.co2e_impact.toFixed(2)} kg CO2e.`,
+        `Saved ${record.value} ${record.unit} of ${selected.label}: ${formatKg(record.co2e_impact)} kg CO2e.`,
       );
       setQuantity("");
       await loadRecent();
@@ -312,7 +313,7 @@ export default function Logs() {
                     </p>
                   </div>
                   <span className="font-semibold text-zinc-900">
-                    {log.co2e_impact.toFixed(2)} kg
+                    {formatKg(log.co2e_impact)} kg
                   </span>
                 </li>
               ))}

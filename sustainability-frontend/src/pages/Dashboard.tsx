@@ -13,6 +13,7 @@ import { api } from "../services/api";
 import { localIsoDate } from "../services/localDate";
 import { describeLoadError } from "../services/errors";
 import LoadError from "../components/ui/LoadError";
+import { formatKg, formatDecimal } from "../services/format";
 
 type AdviceResponse = {
   status?: string;
@@ -152,7 +153,7 @@ export default function Dashboard() {
           label: day
             .toLocaleDateString(undefined, { weekday: "short" })
             .toUpperCase(),
-          value: Number((dailyTotals.get(localIsoDate(day)) ?? 0).toFixed(2)),
+          value: Number(formatKg(dailyTotals.get(localIsoDate(day)) ?? 0)),
         });
       }
 
@@ -187,7 +188,7 @@ export default function Dashboard() {
   // The server decides whether a percentage is fair; the page only prints what it is given.
   const monthNote =
     comparison?.comparable && comparison.change_pct !== null
-      ? `${Math.abs(comparison.change_pct).toFixed(1)}% ${
+      ? `${formatDecimal(Math.abs(comparison.change_pct), 1)}% ${
           comparison.change_pct >= 0 ? "higher" : "lower"
         } daily average than last month`
       : `Last month has too few logged days (${comparison?.last_month_days_logged ?? 0}) to compare fairly.`;
@@ -223,7 +224,7 @@ export default function Dashboard() {
                 <Cloud size={16} className="text-slate-400" />
               </div>
               <p className="mt-3 text-4xl font-bold tracking-tight text-zinc-900">
-                {todayTotal.toFixed(1)} kg
+                {formatKg(todayTotal, 1)} kg
                 <span className="ml-2 text-base font-medium text-slate-400">
                   CO2e
                 </span>
@@ -241,7 +242,7 @@ export default function Dashboard() {
                 <CalendarDays size={16} className="text-slate-400" />
               </div>
               <p className="mt-3 text-4xl font-bold tracking-tight text-zinc-900">
-                {thisMonth.toFixed(1)} kg
+                {formatKg(thisMonth, 1)} kg
                 <span className="ml-2 text-base font-medium text-slate-400">
                   CO2e
                 </span>
@@ -259,7 +260,7 @@ export default function Dashboard() {
                 <Sigma size={16} className="text-slate-400" />
               </div>
               <p className="mt-3 text-4xl font-bold tracking-tight text-zinc-900">
-                {totalEmissions.toFixed(1)} kg
+                {formatKg(totalEmissions, 1)} kg
                 <span className="ml-2 text-base font-medium text-slate-400">
                   CO2e
                 </span>
@@ -354,7 +355,7 @@ export default function Dashboard() {
                     </span>
                   </td>
                   <td className="px-5 py-3 text-right text-sm font-semibold text-zinc-900">
-                    {log.co2e_impact.toFixed(1)} kg
+                    {formatKg(log.co2e_impact, 1)} kg
                   </td>
                 </tr>
               ))}

@@ -1,4 +1,5 @@
 import { PieChart, Pie, ResponsiveContainer, Tooltip, Cell } from "recharts";
+import { formatKg } from "../../services/format";
 
 type Props = {
   data: { category: string; value: number }[];
@@ -71,7 +72,7 @@ export default function CategoryDonut({ data }: Props) {
                     payload?.payload && "category" in payload.payload
                       ? String(payload.payload.category)
                       : "Category";
-                  return [`${numericValue.toFixed(2)} kg`, label];
+                  return [`${formatKg(numericValue)} kg`, label];
                 }}
               />
             </PieChart>
@@ -108,7 +109,7 @@ export default function CategoryDonut({ data }: Props) {
       )}
 
       <div className="sr-only">
-        Total category emissions: {total.toFixed(2)} kg
+        Total category emissions: {formatKg(total)} kg
       </div>
     </div>
   );
