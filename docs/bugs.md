@@ -151,3 +151,10 @@ Not fixed, noted: Signup still shows "(c) 2024 EcoTrack Sustainability. All righ
 - **F21 (Med, claims):** the Landing page still makes claims that are not true: "Seamlessly integrates with your banking and utility apps", "AI-Powered Tips ... powered by machine learning", "Generate beautiful PDF reports to share ... on your social community" (the PDF endpoint was deleted today), plus a "(c) 2024 EcoTracking" footer. The plan says never to claim ML. Not touched (outside D19 scope). VERIFIED (Landing.tsx lines 10-35, 309). Proposed: D21.
 - The Dockerfile comment still mentions PDF libraries (harmless). `backend/backend/settings.py` has an upload-limit comment mentioning PDF (cosmetic).
 - Removing reportlab also removed its pip dependencies from the image (checked: reportlab not importable).
+
+## D20 factor sourcing (2026-11-21)
+- C1/factors: all 5 factors are now sourced (no `TODO(user)` left). Energy 0.727 (CEA India, CO2 Baseline Database, FY 2023-24); fuel 2.075, transport 0.16591, water 0.19130, waste 0.49729 (UK DESNZ/DEFRA 2026). Food dropped.
+- Verified in browser (fresh account, 1 unit each): stored co2e = factor exactly (0.72700, 2.07500, 0.49729, 0.16591, 0.19130); Dashboard "category emissions" 3.66 and Reports total 3.66 = sum 3.6565.
+- Known: Reports entry rows show 2 dp each (0.73+2.08+0.50+0.19+0.17 = 3.67) while the total is 3.66 (exact 3.6565). Display rounding only.
+- Known: old dev rows with unknown categories remain (food 6, banana 2, electricity 10). They are still listed and summed, show the raw key as label, and cannot be edited (PATCH returns 400 "Unknown category"). No rows deleted; waiting for user OK.
+- Not verified: the CEA page lists "Version 20.0"; that it equals FY 2023-24 comes from the user's sourcing, not from my check.
