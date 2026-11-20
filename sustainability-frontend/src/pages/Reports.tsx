@@ -354,7 +354,7 @@ export default function Reports() {
               </div>
 
               <p className="border-t border-zinc-100 pt-3 text-xs text-zinc-500">
-                Generated {new Date().toLocaleString()}. CO2e is an estimate (quantity x category factor).
+                Generated {new Date().toLocaleString()}. CO2e is an estimate (quantity x category factor). Totals are calculated from unrounded values.
               </p>
             </div>
           )}
