@@ -142,7 +142,7 @@ export default function Signup() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="text-zinc-400 hover:text-zinc-600"
+                  className="-my-2 -mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-zinc-400 hover:text-zinc-600"
                   aria-label="Toggle password visibility"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
