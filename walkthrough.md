@@ -4,7 +4,7 @@ The Sustainability Tracker is a full-stack application designed to help users tr
 
 ## Core Functionalities
 
--   **Daily Habit Logging**: Users can log activities in categories like Transport, Energy, Food, and Waste. The system calculates the CO2e impact in real-time.
+-   **Daily Habit Logging**: Users can log activities in categories like Transport, Energy, Fuel, Waste, and Water. The system calculates the CO2e impact in real-time.
 -   **KPI Dashboard**: A central visualization of today's footprint, eco-scores, and consistency streaks.
 -   **AI-Powered Insights**: Personalized recommendations and a 7-day action plan based on historical data.
 -   **Reporting & Analytics**: Comprehensive reports with filtering options and the ability to export data as CSV or PDF.
@@ -20,7 +20,7 @@ The Sustainability Tracker is a full-stack application designed to help users tr
 -   **How it works**: Fetches aggregated data (KPIs) and recent logs from the backend. It also features a "Generate AI Advice" button that calls a specialized endpoint to provide real-time sustainability tips.
 
 ### [Daily Logs](file:///C:/Users/maana/OneDrive/Desktop/Sustainability-traker/sustainability-frontend/src/pages/Logs.tsx)
--   **Contains**: A category-based logger (Travel, Energy, Food, Waste) with specific inputs like distance, diet type, and waste actions.
+-   **Contains**: A category-based logger (Transport, Energy, Fuel, Waste, Water) with specific inputs like distance, diet type, and waste actions.
 -   **How it works**: Calculates the estimated CO2e impact on-the-fly as the user adjusts inputs. When saved, it sends a request to the backend to store the record and compute the final impact using official conversion factors.
 
 ### [AI Insights](file:///C:/Users/maana/OneDrive/Desktop/Sustainability-traker/sustainability-frontend/src/pages/AIInsights.tsx)

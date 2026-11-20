@@ -1,6 +1,6 @@
 ō# Sustainability Tracker (EcoTracker) - Project Overview
 
-The **Sustainability Tracker** is a full-stack web application designed to help users and companies track, analyze, and reduce their environmental impact. It allows users to log daily activities (such as travel, energy consumption, and food habits) and calculates their estimated Carbon Dioxide Equivalent (CO2e) emissions. It features gamification elements, interactive reports, and AI-powered recommendations to guide users toward more sustainable habits.
+The **Sustainability Tracker** is a full-stack web application designed to help users and companies track, analyze, and reduce their environmental impact. It allows users to log daily activities (such as travel, energy, fuel, waste, and water use) and calculates their estimated Carbon Dioxide Equivalent (CO2e) emissions. It features gamification elements, interactive reports, and AI-powered recommendations to guide users toward more sustainable habits.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -35,7 +35,7 @@ The application is structured around several core user interfaces:
     *   Features a 7-day trend chart, an impact distribution donut chart, and a table of recent activities.
     *   Includes a "Generate AI Advice" button for on-the-fly sustainability tips.
 2.  **Daily Logs** (`Logs.tsx`): 
-    *   A categorized input interface (Travel, Energy, Food, Waste).
+    *   A categorized input interface (Transport, Energy, Fuel, Waste, Water).
     *   Calculates the estimated CO2e impact dynamically as the user types, before persisting it to the backend.
 3.  **AI Insights** (`AIInsights.tsx`): 
     *   Offers a 7-day actionable plan with checkable tasks.
