@@ -9,7 +9,7 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D2 | DONE except UI pass | `backend/scripts/smoke_api.py` = 24/39 in Docker. Baseline in `docs/bugs.md`. UI table in bugs.md still empty (user fills). |
 | D3 | DONE | Commit 510378b. `git ls-files` shows no secrets. |
 | D4 | DONE | Purged tokens.txt, db.sqlite3, media/, __pycache__ via git filter-repo; force-pushed main, pushed hardening. Fresh GitHub clone has none. Backup: ~/Projects/Sustainability-traker-backup-2026-11-03 (still holds secrets; delete after D5). Secrets were exposed: rotate on D5. |
-| D5 | DONE | Env-only settings; boot refuses without 32+ char DJANGO_SECRET_KEY; DEBUG/CORS/ALLOWED_HOSTS safe defaults; new local key in gitignored backend/.env (old JWTs invalid). Smoke 26/39 (S4 fixed). Prod key must be set on the host at deploy (D24). |
+| D5 | DONE | Env-only settings; boot refuses without 32+ char DJANGO_SECRET_KEY; DEBUG/CORS/ALLOWED_HOSTS safe defaults; new local key in gitignored backend/.env (old JWTs invalid). Smoke 26/39 (S4 fixed). Prod key must be set on the host at deploy (D25). |
 | D6 | DONE | Postgres 16 service + pg_data volume; DATABASE_SSL_REQUIRE env (default False); direct deps pinned to versions in the image. Clean clone: migrate OK, register 201, vendor=postgresql, smoke 26/39. Local sqlite data not migrated. |
 | D7 | SKIPPED | Buffer day not used. Week-1 summary written. User's UI pass still empty. Frontend build + lint re-checked: pass. |
 | D8 | DONE | IsAuthenticated default, per-view overrides removed, company/co2e_impact/owner read-only, ai_advice never falls back to all users. Smoke 31/39 (S1, S2 fixed; I4 permission part fixed). |
@@ -25,7 +25,9 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D18 | DONE | Insight text audited (only figures from the user's records; empty account gets one sentence, no numbers), API ordering date desc + id desc (F18), PDF label "Rule-based insight". Dashboard: real data only, empty state, Rule-based insight card; AIInsights page+route deleted; Login/Signup fake buttons/claims removed (F19); orphan files deleted. 83 tests, smoke 38/38, 3 mutation checks. F11 partial (Reports open), F14, F18, F19 fixed. |
 | D19 | DONE | Reports rebuilt on real data (API labels, filters by key, newest first, CSV `date,category,value,unit,co2e_kg`, half-up rounding). Server decides month-over-month fairness: >= 7 distinct logged days last month (`/kpis/comparison/`, insight text); Dashboard "% vs yesterday" removed. `download_report` endpoints, `reports.py`, their tests and reportlab deleted. Signup footer removed. 87 tests, smoke 38/38, 2 mutation checks on the 7-day rule. F10, F11, F13 fixed. New: F21 Landing claims. |
 | D20 | DONE | 5 sourced factors (CEA India grid, UK DESNZ/DEFRA 2026), Food dropped, `source`/`source_url` served and shown on Logs cards, `co2e_impact` now 5 dp (migration 0008). Fresh-account walkthrough: stored co2e = factor exactly for all 5. 88 tests, smoke 38/38, 1 mutation check. Old dev rows with category food/banana/electricity remain (see bugs.md). |
-| D21+ | TODO | D21 buffer, final walkthrough, deploy go/no-go, user visual check; then Week 4. |
+| D21a | IN PROGRESS | Cleanup: old dev rows, exact source URLs, honest Landing (F21), Reports footnote, stray PDF comments, `/kpis/monthly/` removal, stale walkthrough.md. |
+| D21b | TODO | Final walkthrough, `docs/KNOWN-LIMITATIONS.md`, deploy gate checklist, week-3 summary, user visual check. |
+| D22+ | TODO | Week 4, each day shifted by one (D23 CI ... D28 tag v1.0). The D28 buffer day is absorbed. |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
@@ -33,8 +35,8 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - AI (decided 2026-11-18): rule-based advice only for v1, labelled "Rule-based insight". No LLM, no fake chat (the original LLM days are removed from the plan). Never claim "ML".
 - Delete fake features (decided 2026-11-18): Community, Notifications, Goals, SetGoals, ForgotPassword page, whole Settings page (F15). Logout stays in topbar/sidebar. Backend forgot-password endpoint, its tests and its smoke check are deleted too (S6).
 - UI pass moves from D2/D14 to D21, done by the user on the rebuilt pages.
-- HARD GATES: no deploy (D24) until the user fills the D21 UI acceptance pass; factor sources are DONE (D20); README emission-factors section (D26) must include the UK-factors-in-an-India-app caveat from `docs/KNOWN-LIMITATIONS.md` (D21).
-- Browser walkthroughs (decided 2026-11-18): Claude CAN drive Chrome DevTools. At D16, D17, D18 and D21 Claude runs an in-browser walkthrough against the real API and fills the UI table in `docs/bugs.md` (PASS/FAIL per flow + what was seen). Screenshots go to `docs/screenshots/` (untracked until D26). At D21 the user does a final 10-minute visual check; that check still gates deploy (D24).
+- HARD GATES: no deploy (D25) until the user fills the D21b UI acceptance pass; factor sources are DONE (D20); README emission-factors section (D27) must include the UK-factors-in-an-India-app caveat from `docs/KNOWN-LIMITATIONS.md` (D21).
+- Browser walkthroughs (decided 2026-11-18): Claude CAN drive Chrome DevTools. At D16, D17, D18 and D21 Claude runs an in-browser walkthrough against the real API and fills the UI table in `docs/bugs.md` (PASS/FAIL per flow + what was seen). Screenshots go to `docs/screenshots/` (untracked until D27). At D21 the user does a final 10-minute visual check; that check still gates deploy (D25).
 - Dashboard "Add New Log" form is REMOVED (F6); replaced by a "Log activity" link to /logs (two entry forms drift).
 - Category display labels come from the backend: `label` in `CATEGORIES`, returned by `GET /api/categories/`. The frontend keeps no label map.
 - Topbar search box (does nothing) is deleted in D17 together with a catch-all "not found" route.
@@ -63,6 +65,12 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - D20 labels (keys unchanged): energy "Electricity (India grid)", fuel "Petrol", waste "Household waste (landfill)", transport "Car travel (average)", water "Mains water".
 - D20: each `CATEGORIES` entry gets `source` (short text: name and year) and `source_url`, both served by `/api/categories/`; Logs cards show the source line under the factor. Three factors have 5 decimals, so `co2e_impact` goes to 5 decimal places (migration) so a 1-unit entry stores the factor exactly.
 - Moved to D21: Landing page false claims (F21), stray Dockerfile/settings PDF comments, unused `/kpis/monthly/` endpoint (delete with its tests if nothing calls it; show the grep), and the UK-factors-in-an-India-app caveat in `docs/KNOWN-LIMITATIONS.md` (not in code).
+- D21 is split (decided 2026-11-21). D21a = cleanup. D21b = final walkthrough, `docs/KNOWN-LIMITATIONS.md`, deploy gate checklist, week-3 summary. All later days shift by one; the D28 buffer is absorbed (Week 4 is now D23-D28).
+- Old dev rows whose category is not in `CATEGORIES` (food, banana, electricity) are test data. D21a: dump them to a CSV OUTSIDE the repo, show counts and path, then delete only those rows, in the dev DB only.
+- `source_url` points to the exact release page: UK = https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026 ; India electricity = https://cea.nic.in/api/cdm-report-version/view-pdf/en/76 . The https test stays.
+- Landing (F21): TRUE claims only (sign up; log in 5 categories; sourced factors; dashboard; reports with filters + CSV; "rule-based" insight, never "AI"/"machine learning"). No integrations, PDF, community, user counts, testimonials, stats or copyright year. Sections that cannot be made true are deleted.
+- Reports gets the footnote "Totals are calculated from unrounded values."
+- Stray PDF mentions in Dockerfile and settings.py comments are deleted. `/kpis/monthly/` is deleted if nothing calls it. `walkthrough.md` is deleted if it only describes the UI.
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
 ## NOT doing
@@ -94,16 +102,15 @@ Week 3 Real frontend
 - D18 Honest Dashboard (real data only), "Rule-based insight" with audited text, AIInsights page deleted, F18 ordering, F19 fake buttons, orphan files.
 - D19 Reports: remove invented names, "-" sign, fake water-saved/waste-diversion numbers; API labels; filters and CSV checked (F10, F11, F13).
 - D20 Factor-sourcing day (user + Claude in chat): a source for every factor in `conversions.py`.
-- D21 Buffer + deploy go/no-go + USER UI acceptance pass (fills the table in bugs.md) + summary.
+- D21a Cleanup (see decisions). D21b Final walkthrough + KNOWN-LIMITATIONS + deploy gate checklist + week-3 summary + USER UI acceptance pass (fills the table in bugs.md).
 
 Week 4 Ship
-- D22 GitHub Actions: backend tests + frontend lint/build green.
-- D23 Prod containers (gunicorn, built frontend).
-- D24 Deploy backend + Postgres (verify free tiers first, do not trust memory). GATE: user's D21 UI acceptance pass must be filled first.
-- D25 Deploy frontend, CORS, demo user. Done: live register->log->dashboard.
-- D26 README + screenshots/GIF + architecture diagram. GATE: no emission-factors section until the user's factor sources are done.
-- D27 Repo polish, smoke test, tag v1.0, resume bullets. GATE: no v1.0 tag until the user's factor sources are done.
-- D28 Buffer + final summary.
+- D23 GitHub Actions: backend tests + frontend lint/build green.
+- D24 Prod containers (gunicorn, built frontend).
+- D25 Deploy backend + Postgres (verify free tiers first, do not trust memory). GATE: user's D21 UI acceptance pass must be filled first.
+- D26 Deploy frontend, CORS, demo user. Done: live register->log->dashboard.
+- D27 README + screenshots/GIF + architecture diagram. GATE: no emission-factors section until the user's factor sources are done.
+- D28 Repo polish, smoke test, tag v1.0, resume bullets. GATE: no v1.0 tag until the user's factor sources are done.
 
 ## Cut rules
 - End W1: if D1-5 not done, move Postgres to deploy week.
