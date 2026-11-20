@@ -79,7 +79,7 @@ Contract tests that guard the parts that do match: `backend/core/tests/test_fron
 
 ## Docs
 - `Commands` says `cd frontend`. The folder is `sustainability-frontend`.
-- The `.docx` files and `project_overview.md` describe features that do not exist.
+- The `.docx` files describe features that do not exist. (`project_overview.md` was deleted in D21b.)
 
 ## UI pass (browser walkthroughs by Claude; the user's final 10-minute visual check at D21 still gates deploy)
 Screenshots: `docs/screenshots/` (untracked until D26). Method: Chrome DevTools, isolated profile, real API and worker.
@@ -143,7 +143,7 @@ Screenshots: `docs/screenshots/` (untracked until D26). Method: Chrome DevTools,
 | Dashboard error state: backend stopped, reload, restart, click Retry | D18 | PASS. Error + Retry shown; after restart Retry loaded the data. |
 | Old /ai-insights URL | D18 | PASS. 404 page. Sidebar has only Dashboard, Logs, Reports (all load). |
 | Console | D18 | Only the existing recharts "width(-1)" warning on the Dashboard. No errors on Logs, Reports. |
-| Reports: filters, CSV export | | NOT RUN yet (D19) |
+| Reports: filters, CSV export | D19, D21b | PASS (D19 rows above; repeated in the D21b table below) |
 
 Not fixed, noted: Signup still shows "(c) 2024 EcoTrack Sustainability. All rights reserved." (stale year). The insight for a mid-month date uses the server's UTC day count (day 18 while local day was 19).
 
@@ -166,9 +166,46 @@ Not fixed, noted: Signup still shows "(c) 2024 EcoTrack Sustainability. All righ
 - `source_url`s checked in the browser: UK page 200 "Greenhouse gas reporting: conversion factors 2026 - GOV.UK"; CEA link 200 `application/pdf` (the v20 User Guide, not the data file).
 - 360 px pass (DevTools device emulation): the 288 px sidebar left the Logs form 61 px wide (unusable) -> fixed (top bar below md); Dashboard Recent Activity table was clipped -> now scrolls. Landing, Login, Signup, Logs, Dashboard, Reports: no sideways page scroll, all readable.
 - Findings, NOT fixed:
-  - F22 Dashboard category-donut caption shows "Total category emissions: 27.19 kg" for an exact 27.195 (float `toFixed(2)`); Reports shows 27.20 (`fmt2`). Same class as the D19 fix.
-  - F23 Landing is only reachable at `/landing`; `/` sends anonymous visitors to `/login`.
-  - F24 Reports at 360 px shows the Period/Categories filters above the page title.
-  - F25 Signup password-show button is a 16 px tap target.
-  - F26 Reports "Emissions by month" line chart draws only dots with 2 months.
-  - F27 CEA link goes to the User Guide PDF; the 0.727 value itself sits in the database files on the CEA page (not checked by me).
+  - [x] F22 FIXED D21b (397a3a9). Dashboard category-donut caption showed "Total category emissions: 27.19 kg" for an exact 27.195 (float `toFixed(2)`); Reports showed 27.20. Now one `formatKg` in `services/format.ts` is used by Dashboard, Reports, Logs and both charts. `grep -rn "toFixed(" sustainability-frontend/src` returns only the helper line. Browser: donut caption 25.52 = Reports 25.52 for exact 25.51542.
+  - [x] F23 FIXED D21b (8e609ff). `/` shows Landing to anonymous visitors, Dashboard to logged-in users. `/landing` now REDIRECTS to `/` (and so to the Dashboard when logged in). Browser: both cases PASS.
+  - [x] F24 FIXED D21b (c8e3305). Reports at 360 px: title (y 218), then filters (y 410), then results (y 686). At 1280 px filters stay on the left, level with the title.
+  - [x] F25 FIXED D21b (0b40e41) for Signup: show-password button is 40 x 40 px. Login has NO show-password button (checked), so nothing to change there.
+  - [x] F26 FIXED D21b (442347b). "Emissions by month" is now a bar chart (about 12 lines changed in Reports.tsx). Browser: one bar for 2026-11.
+  - [x] F27 CHECKED D21b (no code change, no factor changed). 0.727 found in the CEA PDF: Appendix C - Grid Emission Factors, Table B (incl. cross-border transfers), PDF page 31 (printed "Page 28"), row "Weighted Average Emission Rate Incl RES (2)", column 2023-24*. The PDF at the linked URL is the User Guide v20.0 (Dec 2024) and DOES contain the value (my D21a note that it sits only in separate database files was wrong). Table A (excl. imports) gives 0.729. Details in `docs/KNOWN-LIMITATIONS.md`.
+
+## D21b final walkthrough (2026-11-21)
+**Method (differs from earlier days):** the Chrome DevTools MCP could not start (another Chrome from an earlier session held its profile and I did not kill it). I drove a separate headless Google Chrome with `puppeteer-core` (installed only in a scratch folder, not in the repo), clean profile, real Vite dev server (localhost:5173), real API and Postgres. Desktop 1280x800; phone = 360x740 device emulation (mobile, touch, DPR 2). Fresh throwaway accounts (`d21b-*@example.com`). 56 checks, all PASS; one earlier run of the 360 px script stopped on a bug in my script (a CSS-uppercased label), fixed and re-run clean. Screenshots (untracked): `docs/screenshots/d21b-*.png` (21 files). NOT a human eye on every pixel: I looked at the Reports screenshots myself; the rest are checked by DOM measurements (text, positions, scrollWidth).
+
+| Flow | Width | Result |
+|---|---|---|
+| Landing at `/`, anonymous | 1280, 360 | PASS. Landing shows, links go to /signup and /login only, no "AI/ML/PDF/community/bank" words. 360: scrollWidth 360 = innerWidth. |
+| `/landing`, anonymous | 1280 | PASS. Redirects to `/`. |
+| Logged-in `/` and `/landing` | 1280 | PASS. Both land on /dashboard. (Not run at 360: same code, no layout.) |
+| Signup, weak password `1234` | 1280, 360 | PASS. Server messages shown: too short (min 8), too common, entirely numeric. 360: no sideways scroll. |
+| Signup, existing email (valid password) | 360 | PASS. "A user with this email already exists." No sideways scroll. (Not run at 1280.) |
+| Signup, valid | 1280, 360 | PASS. Lands on /dashboard, empty account. |
+| Signup show-password button | 360 | PASS. 40 x 40 px, toggles input type to text. |
+| Login, wrong password | 1280, 360 | PASS. Inline "Wrong email or password.", no tokens saved, stays on /login. |
+| Login, right password | 1280, 360 | PASS. Lands on /dashboard. |
+| Login show-password button | 360 | N/A, not a failure: the page has none. |
+| Logout | 1280 (sidebar), 360 (top-bar menu) | PASS. Lands on /login, both tokens removed; at 1280 also /dashboard bounces to /login. (Browser Back was tested in D17.) |
+| Log 1 entry in each of 5 categories via the form | 1280 | PASS. Electricity 10 kWh -> 7.27, Petrol 5 L -> 10.38, Waste 8 kg -> 3.98, Car 20 km -> 3.32, Water 3 m3 -> 0.57 (messages). API stored 7.27000, 10.37500, 3.97832, 3.31820, 0.57390 = quantity x factor to 5 dp. Source links all https (CEA PDF for Electricity, GOV.UK page for the rest). |
+| Preview vs saved | 360 | PASS for Water: preview "about 0.38 kg CO2e (estimate)", saved "0.38 kg". (At 1280 my script did not capture the preview text; D16 compared it for all categories.) |
+| Logs validation: empty, 0, 1,000,001 | 1280 | PASS. Inline "Enter a quantity", "greater than 0", "must not exceed". |
+| Logs page layout | 360 | PASS. No sideways scroll; category cards 270 px wide. |
+| Dashboard, empty account | 1280, 360 | PASS. "No activity yet", insight "Log some activity to see insights." No sideways scroll. |
+| Dashboard, account with data | 1280, 360 | PASS. API sum 25.51542: tiles show 25.5 kg, donut caption 25.52 kg (half-up), labels from the API, "Rule-based insight", no "Add New Log". 360: no page scroll, recent-activity table scrolls inside its own wrapper (375 px content in 310 px box). |
+| Reports, empty account | 1280, 360 | PASS. "No entries yet". |
+| Reports totals | 1280, 360 | PASS. 25.52 kg = API sum 25.51542 half-up, 5 entries, footnote "Totals are calculated from unrounded values." visible. |
+| Reports category filters (each alone, then all) | 1280 | PASS. 7.27, 10.38, 3.98, 3.32, 0.57 = each stored value; all re-selected = 25.52. (Not run at 360.) |
+| Reports CSV export | 1280 | PASS. Real downloaded file `sustainability-report-2026-11-21.csv`: header `date,category,value,unit,co2e_kg`, 5 rows, sum 25.51542 = screen 25.52. |
+| Reports layout order and bar chart | 360, 1280 | PASS. 360: title (y 218), filters (410), results (686). 1280: filters left (x 337), title right (x 625), same top. One bar for 2026-11. No sideways scroll at 360. |
+| 404 page | 1280, 360 | PASS. "Page not found" with a link to /dashboard. No sideways scroll. |
+| Backend down: Dashboard error + Retry | 1280 | PASS. `docker stop django_backend`: "Could not load your data" + Retry shown. Backend started again, Retry loaded the data. (Not run at 360. Reports error state was tested in D17.) |
+| Console (all runs) | both | Only expected lines: 400 on the deliberate weak-password / existing-email / 1,000,001 submits, 401 on the wrong-password login, and `ERR_CONNECTION_REFUSED` while the backend was stopped, plus the app's own `console.error` for those failed calls. No uncaught JavaScript errors (`pageerror`). The recharts "width(-1)" warning was NOT seen this time (headless). |
+
+### Findings from D21b (not fixed)
+- **F28 (Low, cosmetic):** Reports "Category split" legend wraps tightly at 360 px ("Household waste (landfill)" on three lines, kg on its own line). Readable, not pretty.
+- **F29 (Low, docs):** the root `Commands` file still says `cd frontend` (the folder is `sustainability-frontend`, same as the Docs item above) and uses the old `docker-compose` command. Left untouched (not dead, just wrong).
+- **F30 (Info):** "Total emissions" on Dashboard tiles is 1-decimal and the donut caption is 2-decimal (25.5 vs 25.52 in the same screen). Intended, but can look like a mismatch.
+- Not tested in D21b: Safari/Firefox, a real phone, a production build, widths other than 360 and 1280, a real month rollover, Dashboard Retry at 360, signup existing-email at 1280.

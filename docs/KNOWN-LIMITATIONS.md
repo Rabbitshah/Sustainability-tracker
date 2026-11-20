@@ -49,4 +49,9 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 - No CI yet (planned for D23). No load testing.
 
 ## Found during the D21b walkthrough
-(Appended after the walkthrough, see `docs/bugs.md` UI table.)
+All 56 browser checks passed (see `docs/bugs.md`, "D21b final walkthrough"). New small items:
+- Reports "Category split" legend wraps tightly at 360 px (F28). Readable, not pretty.
+- Dashboard tiles show 1 decimal and the donut caption shows 2 decimals, so the same total can read 25.5 and 25.52 on one screen (F30). Intended.
+- The root `Commands` file is out of date (`cd frontend`, old `docker-compose` command) (F29).
+- The browser walkthrough used headless Chrome driven by a script, not a human. The owner's 10-minute visual check (`docs/DEPLOY-GATE.md`) is still needed.
+- Backend-down error state was only run on the Dashboard at 1280 px; the 360 px error state was not run.
