@@ -148,7 +148,7 @@ Screenshots: `docs/screenshots/` (untracked until D26). Method: Chrome DevTools,
 Not fixed, noted: Signup still shows "(c) 2024 EcoTrack Sustainability. All rights reserved." (stale year). The insight for a mid-month date uses the server's UTC day count (day 18 while local day was 19).
 
 ### Findings from D19
-- **F21 (Med, claims):** the Landing page still makes claims that are not true: "Seamlessly integrates with your banking and utility apps", "AI-Powered Tips ... powered by machine learning", "Generate beautiful PDF reports to share ... on your social community" (the PDF endpoint was deleted today), plus a "(c) 2024 EcoTracking" footer. The plan says never to claim ML. Not touched (outside D19 scope). VERIFIED (Landing.tsx lines 10-35, 309). Proposed: D21.
+- **F21 (Med, claims) FIXED D21a:** the Landing page still makes claims that are not true: "Seamlessly integrates with your banking and utility apps", "AI-Powered Tips ... powered by machine learning", "Generate beautiful PDF reports to share ... on your social community" (the PDF endpoint was deleted today), plus a "(c) 2024 EcoTracking" footer. The plan says never to claim ML. Not touched (outside D19 scope). VERIFIED (Landing.tsx lines 10-35, 309). Proposed: D21.
 - The Dockerfile comment still mentions PDF libraries (harmless). `backend/backend/settings.py` has an upload-limit comment mentioning PDF (cosmetic).
 - Removing reportlab also removed its pip dependencies from the image (checked: reportlab not importable).
 
@@ -158,3 +158,17 @@ Not fixed, noted: Signup still shows "(c) 2024 EcoTrack Sustainability. All righ
 - Known: Reports entry rows show 2 dp each (0.73+2.08+0.50+0.19+0.17 = 3.67) while the total is 3.66 (exact 3.6565). Display rounding only.
 - Known: old dev rows with unknown categories remain (food 6, banana 2, electricity 10). They are still listed and summed, show the raw key as label, and cannot be edited (PATCH returns 400 "Unknown category"). No rows deleted; waiting for user OK.
 - Not verified: the CEA page lists "Version 20.0"; that it equals FY 2023-24 comes from the user's sourcing, not from my check.
+
+## D21a cleanup (2026-11-21)
+- F21 fixed: Landing rewritten with true claims only (no stats, integrations, AI, PDF, community, user counts, year, fake buttons). Sign up / Log in links verified.
+- Old dev rows deleted (categories not in `CATEGORIES`): food 6, banana 2, electricity 10 = 18 rows; 159 -> 141. Backup CSV outside the repo: `~/Projects/ecotracker-dev-rows-backup.csv`. Old account d18full: 29.595 - 2.4 (its food row) = 27.195 (Reports 27.20).
+- `/kpis/monthly/` deleted (no caller). Returns 404 JSON. Tests 88 -> 85, smoke 38 -> 37.
+- `source_url`s checked in the browser: UK page 200 "Greenhouse gas reporting: conversion factors 2026 - GOV.UK"; CEA link 200 `application/pdf` (the v20 User Guide, not the data file).
+- 360 px pass (DevTools device emulation): the 288 px sidebar left the Logs form 61 px wide (unusable) -> fixed (top bar below md); Dashboard Recent Activity table was clipped -> now scrolls. Landing, Login, Signup, Logs, Dashboard, Reports: no sideways page scroll, all readable.
+- Findings, NOT fixed:
+  - F22 Dashboard category-donut caption shows "Total category emissions: 27.19 kg" for an exact 27.195 (float `toFixed(2)`); Reports shows 27.20 (`fmt2`). Same class as the D19 fix.
+  - F23 Landing is only reachable at `/landing`; `/` sends anonymous visitors to `/login`.
+  - F24 Reports at 360 px shows the Period/Categories filters above the page title.
+  - F25 Signup password-show button is a 16 px tap target.
+  - F26 Reports "Emissions by month" line chart draws only dots with 2 months.
+  - F27 CEA link goes to the User Guide PDF; the 0.727 value itself sits in the database files on the CEA page (not checked by me).

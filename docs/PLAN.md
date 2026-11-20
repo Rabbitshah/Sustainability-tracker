@@ -25,7 +25,7 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D18 | DONE | Insight text audited (only figures from the user's records; empty account gets one sentence, no numbers), API ordering date desc + id desc (F18), PDF label "Rule-based insight". Dashboard: real data only, empty state, Rule-based insight card; AIInsights page+route deleted; Login/Signup fake buttons/claims removed (F19); orphan files deleted. 83 tests, smoke 38/38, 3 mutation checks. F11 partial (Reports open), F14, F18, F19 fixed. |
 | D19 | DONE | Reports rebuilt on real data (API labels, filters by key, newest first, CSV `date,category,value,unit,co2e_kg`, half-up rounding). Server decides month-over-month fairness: >= 7 distinct logged days last month (`/kpis/comparison/`, insight text); Dashboard "% vs yesterday" removed. `download_report` endpoints, `reports.py`, their tests and reportlab deleted. Signup footer removed. 87 tests, smoke 38/38, 2 mutation checks on the 7-day rule. F10, F11, F13 fixed. New: F21 Landing claims. |
 | D20 | DONE | 5 sourced factors (CEA India grid, UK DESNZ/DEFRA 2026), Food dropped, `source`/`source_url` served and shown on Logs cards, `co2e_impact` now 5 dp (migration 0008). Fresh-account walkthrough: stored co2e = factor exactly for all 5. 88 tests, smoke 38/38, 1 mutation check. Old dev rows with category food/banana/electricity remain (see bugs.md). |
-| D21a | IN PROGRESS | Cleanup: old dev rows, exact source URLs, honest Landing (F21), Reports footnote, stray PDF comments, `/kpis/monthly/` removal, stale walkthrough.md. |
+| D21a | DONE | Cleanup: old dev rows, exact source URLs, honest Landing (F21), Reports footnote, stray PDF comments, `/kpis/monthly/` removal, stale walkthrough.md. |
 | D21b | TODO | Final walkthrough, `docs/KNOWN-LIMITATIONS.md`, deploy gate checklist, week-3 summary, user visual check. |
 | D22+ | TODO | Week 4, each day shifted by one (D23 CI ... D28 tag v1.0). The D28 buffer day is absorbed. |
 
@@ -107,10 +107,10 @@ Week 3 Real frontend
 Week 4 Ship
 - D23 GitHub Actions: backend tests + frontend lint/build green.
 - D24 Prod containers (gunicorn, built frontend).
-- D25 Deploy backend + Postgres (verify free tiers first, do not trust memory). GATE: user's D21 UI acceptance pass must be filled first.
+- D25 Deploy backend + Postgres (verify free tiers first, do not trust memory). GATE: user's D21b UI acceptance pass must be filled first.
 - D26 Deploy frontend, CORS, demo user. Done: live register->log->dashboard.
-- D27 README + screenshots/GIF + architecture diagram. GATE: no emission-factors section until the user's factor sources are done.
-- D28 Repo polish, smoke test, tag v1.0, resume bullets. GATE: no v1.0 tag until the user's factor sources are done.
+- D27 README + screenshots/GIF + architecture diagram. Emission-factors section: factors are sourced (D20); include the UK-in-India caveat.
+- D28 Repo polish, smoke test, tag v1.0, resume bullets. Factor sources done (D20).
 
 ## Cut rules
 - End W1: if D1-5 not done, move Postgres to deploy week.
