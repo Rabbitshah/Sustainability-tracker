@@ -13,6 +13,7 @@ import urllib.error
 import urllib.request
 import uuid
 from datetime import date
+from decimal import Decimal
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
 results = []
@@ -119,13 +120,16 @@ s, t, _ = call("GET", "/api/kpis/ai_advice/")
 check("anon GET /kpis/ai_advice/ -> 401", s == 401, f"got {s}; body={t[:120]!r}")
 
 # ---------- emissions CRUD + validation ----------
+s, t, _ = call("GET", "/api/categories/", token=tokA)
+cats = {c["key"]: c for c in (jget(t) or [])}
+f_energy = Decimal(str(cats.get("energy", {}).get("factor", "nan")))
 s, t, _ = call("POST", "/api/emissions/", {"date": today, "category": "energy", "value": "100", "unit": "kWh"}, tokA)
 rec = jget(t) or {}
 check("create energy 100 kWh -> 201", s == 201, f"{s} {t[:200]!r}")
 try:
-    check("co2e for 100 kWh == 82", float(rec.get("co2e_impact", -1)) == 82.0, rec.get("co2e_impact"))
+    check("co2e for 100 kWh == 100 x energy factor", Decimal(str(rec.get("co2e_impact"))) == 100 * f_energy, rec.get("co2e_impact"))
 except Exception:
-    check("co2e for 100 kWh == 82", False, rec)
+    check("co2e for 100 kWh == 100 x energy factor", False, rec)
 rid = rec.get("id")
 
 bad = [
@@ -156,10 +160,10 @@ if rid:
     s, t, _ = call("PATCH", f"/api/emissions/{rid}/", {"value": "200"}, tokA)
     r2 = jget(t) or {}
     try:
-        ok = float(r2.get("co2e_impact", -1)) == 164.0
+        ok = Decimal(str(r2.get("co2e_impact"))) == 200 * f_energy
     except Exception:
         ok = False
-    check("PATCH value=200 recalculates co2e (164)", ok, f"co2e={r2.get('co2e_impact')}")
+    check("PATCH value=200 recalculates co2e (200 x factor)", ok, f"co2e={r2.get('co2e_impact')}")
     s, t, _ = call("PATCH", f"/api/emissions/{rid}/", {"co2e_impact": "0"}, tokA)
     s2, t2, _ = call("GET", f"/api/emissions/{rid}/", token=tokA)
     try:

@@ -18,7 +18,7 @@ class CompanySerializer(serializers.ModelSerializer):
 
 
 # One record is one person's entry. 1,000,000 units is far above any real single entry,
-# and 1,000,000 x the largest factor stays well inside the co2e_impact column (max 1e8).
+# and 1,000,000 x the largest factor stays well inside the co2e_impact column (max 1e7).
 MAX_VALUE = 1_000_000
 
 

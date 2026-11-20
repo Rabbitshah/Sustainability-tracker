@@ -25,7 +25,7 @@ class EmissionRecord(models.Model):
     value = models.DecimalField(max_digits=12, decimal_places=4)  # kWh / liters etc
     unit = models.CharField(max_length=20)
     created_at = models.DateTimeField(auto_now_add=True)
-    co2e_impact = models.DecimalField(max_digits=12, decimal_places=4, default=0)
+    co2e_impact = models.DecimalField(max_digits=12, decimal_places=5, default=0)
     
     def __str__(self):
         return f"{self.company.name} - {self.category}"

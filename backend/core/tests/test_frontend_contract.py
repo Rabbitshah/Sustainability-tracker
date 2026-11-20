@@ -9,7 +9,7 @@ from core.conversions import CATEGORIES, calculate_co2e
 from .helpers import client_for, make_user
 
 # keep in sync with Logs.tsx `categoryToBackend` (UI "Travel" is sent as "Transport")
-LOGS_TSX_CATEGORIES = ["Transport", "Energy", "Food", "Waste"]
+LOGS_TSX_CATEGORIES = ["Transport", "Energy", "Waste"]
 VALUE = 8.68  # Logs.tsx sends a JSON number rounded to 2 decimals
 
 
@@ -54,7 +54,7 @@ class LogsPayloadContractTests(TestCase):
         rows = self.c.get("/api/categories/").data
         self.assertTrue(rows)
         for row in rows:
-            self.assertEqual(set(row), {"key", "label", "unit", "factor"})
+            self.assertEqual(set(row), {"key", "label", "unit", "factor", "source", "source_url"})
             self.assertIsInstance(row["factor"], float)
 
 
