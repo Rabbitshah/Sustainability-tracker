@@ -5,7 +5,6 @@ from rest_framework.response import Response
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework import status
 from django.db.models import Sum
-from django.db.models.functions import TruncMonth
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .utils import generate_emission_insight, month_comparison
@@ -149,24 +148,6 @@ class KPIViewSet(viewsets.ViewSet):
         ).order_by('-value')
         return Response(list(data))
 
-    @action(detail=False, methods=['get'])
-    def monthly(self, request):
-        company = self._user_company(request)
-        if not company:
-            return Response([])
-
-        data = EmissionRecord.objects.filter(company=company).annotate(
-            month_date=TruncMonth('date')
-        ).values('month_date').annotate(
-            value=Sum('co2e_impact')
-        ).order_by('month_date')
-
-        formatted_data = [
-            {"month": item['month_date'].strftime('%Y-%m-%d'), "value": item['value']}
-            for item in data
-        ]
-        return Response(formatted_data)
-    
     @action(detail=False, methods=['get'])
     def comparison(self, request):
         company = self._user_company(request)

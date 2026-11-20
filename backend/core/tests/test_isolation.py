@@ -78,10 +78,6 @@ class KpiIsolationTests(IsolationTestBase):
         data = self.b.get("/api/kpis/category/").data
         self.assertEqual(sum(Decimal(str(d["value"])) for d in data), self.b_total)
 
-    def test_monthly_returns_only_the_callers_sum(self):
-        data = self.b.get("/api/kpis/monthly/").data
-        self.assertEqual(sum(Decimal(str(d["value"])) for d in data), self.b_total)
-
 
 class InsightIsolationTests(IsolationTestBase):
     def test_ai_advice_for_b_is_not_influenced_by_a_data(self):

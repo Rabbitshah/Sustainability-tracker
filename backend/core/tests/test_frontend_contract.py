@@ -74,10 +74,5 @@ class DashboardKpiContractTests(TestCase):
             self.assertEqual(set(r), {"category", "value"})
             float(r["value"])
 
-    def test_monthly_rows_have_a_yyyy_mm_dd_month_and_value(self):  # Dashboard.tsx uses month.slice(0, 7)
-        rows = self.c.get("/api/kpis/monthly/").data
-        self.assertEqual(set(rows[0]), {"month", "value"})
-        self.assertRegex(rows[0]["month"], r"^\d{4}-\d{2}-\d{2}$")
-
     def test_ai_advice_has_a_message_string(self):  # Dashboard.tsx AdviceResponse, AIInsights.tsx
         self.assertIsInstance(self.c.get("/api/kpis/ai_advice/").data["message"], str)

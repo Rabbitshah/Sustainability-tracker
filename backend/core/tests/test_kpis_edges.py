@@ -45,10 +45,6 @@ class KpiGroupingTests(TestCase):
         add(self.user, date(2026, 1, 20), "5", cats[1])
         add(self.user, date(2026, 2, 3), "7", cats[0])
 
-    def test_monthly_groups_by_calendar_month(self):
-        data = {d["month"]: Decimal(str(d["value"])) for d in self.c.get("/api/kpis/monthly/").data}
-        self.assertEqual(data, {"2026-01-01": Decimal("15"), "2026-02-01": Decimal("7")})
-
     def test_category_groups_across_months_and_sorts_largest_first(self):
         data = self.c.get("/api/kpis/category/").data
         cats = list(CATEGORIES)

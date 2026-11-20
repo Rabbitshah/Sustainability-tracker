@@ -176,7 +176,7 @@ if rid:
     check("client cannot move record to another user's company", count(tokB) == 0, f"B now sees {count(tokB)}")
 
 # ---------- KPIs + report ----------
-for p in ("total", "category", "monthly", "ai_advice", "comparison"):
+for p in ("total", "category", "ai_advice", "comparison"):
     s, t, _ = call("GET", f"/api/kpis/{p}/", token=tokA)
     check(f"A GET /kpis/{p}/ -> 200", s == 200, f"{s} {t[:120]!r}")
 
