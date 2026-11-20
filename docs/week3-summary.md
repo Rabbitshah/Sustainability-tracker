@@ -1,0 +1,5 @@
+1. **Shipped (D15-D21b):** the frontend now runs on real data only: Logs from the categories API, an honest Dashboard and Reports (CSV export, rule-based insight), five sourced emission factors, a true Landing page, a 360 px phone layout, plus `docs/KNOWN-LIMITATIONS.md` and `docs/DEPLOY-GATE.md`; 85 backend tests, 37-check smoke, 56/56 scripted browser checks.
+2. **Repo:** https://github.com/Rabbitshah/Sustainability-traker (branch `hardening`).
+3. **Broke / surprised:** the sidebar made the Logs form unusable at 360 px; four of five factors are UK numbers in an India app and the waste number is unchecked against the official file; the CEA PDF does contain 0.727 (Appendix C, Table B, PDF p.31) but it is the "including imports" value, and my D21a note saying it was elsewhere was wrong.
+4. **Hours spent:** not recorded.
+5. **Left:** you still must check the factors (waste = OWNER TO CONFIRM) and do the 10-minute visual check (they gate deploy); then CI (D23), prod containers (D24), deploy (D25-D26), README (D27), polish and tag v1.0 (D28).
