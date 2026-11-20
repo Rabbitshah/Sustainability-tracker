@@ -16,6 +16,10 @@ import Signup from "./pages/Signup";
 import Landing from "./pages/Landing";
 import NotFound from "./pages/NotFound";
 
+// "/" is the Landing page for visitors and the Dashboard for logged-in users.
+const Home = () =>
+  isLoggedIn() ? <Navigate to="/dashboard" replace /> : <Landing />;
+
 const ProtectedRoute = () =>
   isLoggedIn() ? <Outlet /> : <Navigate to="/login" replace />;
 
@@ -40,12 +44,12 @@ export default function App() {
         {/* Public Routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/landing" element={<Landing />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/landing" element={<Navigate to="/" replace />} />
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
-            <Route path="/" element={<Navigate to="/dashboard" />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/logs" element={<Logs />} />
             <Route path="/reports" element={<Reports />} />
