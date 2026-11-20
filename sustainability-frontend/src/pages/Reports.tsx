@@ -164,8 +164,9 @@ export default function Reports() {
 
   return (
     <div className="min-h-screen bg-zinc-50 p-6 lg:p-8">
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[260px_1fr]">
-        <aside className="space-y-4">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[260px_1fr] xl:grid-rows-[auto_1fr]">
+        {/* Phone order: title, filters, results. Desktop: filters left, title + results right. */}
+        <aside className="order-2 space-y-4 xl:order-none xl:col-start-1 xl:row-span-2 xl:row-start-1">
           <div className="rounded-2xl border border-zinc-200 bg-white p-4">
             <p className="text-xs font-semibold tracking-[0.14em] text-zinc-500 uppercase">
               Period
@@ -200,8 +201,8 @@ export default function Reports() {
           </div>
         </aside>
 
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-zinc-200 bg-white px-5 py-4">
+        <section className="contents">
+          <div className="order-1 flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-zinc-200 bg-white px-5 py-4 xl:order-none xl:col-start-2 xl:row-start-1">
             <div>
               <h1 className="text-4xl font-bold tracking-tight text-zinc-900">
                 Reports
@@ -221,11 +222,11 @@ export default function Reports() {
           </div>
 
           {filteredLogs.length === 0 ? (
-            <p className="rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-zinc-500">
+            <p className="order-3 rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-zinc-500 xl:order-none xl:col-start-2 xl:row-start-2">
               No records for the current filters.
             </p>
           ) : (
-            <div className="space-y-5 rounded-2xl border border-zinc-200 bg-white p-5">
+            <div className="order-3 space-y-5 rounded-2xl border border-zinc-200 bg-white p-5 xl:order-none xl:col-start-2 xl:row-start-2">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl bg-zinc-50 p-4">
                   <p className="text-xs text-zinc-500">Total emissions</p>
