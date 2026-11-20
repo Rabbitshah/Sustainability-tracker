@@ -1,0 +1,52 @@
+# Known limitations (written 2026-11-21, D21b)
+
+Plain list of what EcoTracker does not do or does not guarantee. Read this before you trust a number or deploy.
+
+## Emission factors
+- **Four of the five factors are UK government factors used in an India app.** Fuel (petrol), transport (average car), water and waste come from the UK DESNZ/DEFRA 2026 conversion factors. They are not India-specific. A car, a litre of petrol or a cubic metre of water in India may have a different footprint.
+- **Electricity is the CEA weighted average for FY 2023-24: 0.727 kg CO2/kWh.** CEA reports **CO2**, not CO2e. Other greenhouse gases from the grid are not included, so the electricity number is a little low compared with a CO2e figure.
+- **The 0.727 is the "including cross-border transfers" value.** CEA also publishes 0.729 for the same year excluding imports. We use the first one. See the source notes below.
+- **Waste factor: OWNER TO CONFIRM.** 0.49729 kg CO2e/kg (household residual waste to landfill) came from a published 2026 table, not from me opening the official spreadsheet. The owner must confirm the number against the official UK file before deploy.
+  - [ ] Owner confirmed waste 0.49729 against the official UK 2026 spreadsheet
+- Food is not tracked. There is no honest single factor for "1 kg of food".
+- Factors are fixed in code. Changing a factor does not recompute old records (each record stores the CO2e it had when it was saved).
+- The CEA link shown on the Logs page opens the CEA "User Guide" PDF (Version 20.0, December 2024). The 0.727 value is inside it (see below).
+
+### Source notes for factor 0.727 (F27, checked 2026-11-21)
+- File: https://cea.nic.in/api/cdm-report-version/view-pdf/en/76 ("CO2 Baseline Database for the Indian Power Sector, User Guide, Version 20.0, December 2024"). Downloaded and read as text (33 PDF pages).
+- Where: **Appendix C - Grid Emission Factors, Table B** ("Values for FY 2019-20 to 2023-24, including cross-border electricity transfers"). **PDF page 31 (printed page number "Page 28")**.
+- Exact row label: **"Weighted Average Emission Rate Incl RES (2)"**, column **2023-24\***, value **0.727** (unit in the table header: tCO2/MWh, which equals kg CO2/kWh).
+- Same value appears in the body text on PDF page 15 ("Weighted Average factor ... = 0.727 tCO2/MWh (Table S)") and PDF page 24 (row 2023-24*, 0.727).
+- Table A on the same page (excluding imports) gives 0.729 for 2023-24. The app uses Table B.
+- Footnote (2): imports from other countries use an emission factor of zero. The page says values are rounded to two decimals there and the Excel file has more decimals; the CEA text states 0.727 with three.
+- The asterisk on 2023-24* is explained as "BM and CM calculation ... accounted for RE generation". I did not check whether 2023-24 is marked provisional.
+
+## Dates and time zones
+- The server uses **UTC**. The server accepts a date up to UTC today + 1 day (so users east of UTC can log "today").
+- The Dashboard and the insight count days using the **UTC day**. For a few hours around midnight (for example India, UTC+5:30), the day count and "yesterday" can be off by one from the user's local date.
+- The form uses the browser's local date for the default and the max.
+- No real month rollover test was run (a real change from one month to the next). Month comparison logic is covered by unit tests with fixed dates only.
+
+## Security
+- **Login tokens (access and refresh) are stored in `localStorage`.** Any script injected into the page (XSS) could read them. httpOnly cookies would be safer; not built.
+- **No password reset.** The fake forgot-password page and endpoint were deleted. A user who forgets a password cannot recover the account.
+- No rate limiting or login throttling (I4 in `docs/bugs.md`: pagination and throttling not planned).
+- Registration says when an email already exists (S7), so it reveals which emails are registered.
+
+## Features that are missing or limited
+- **CSV import exists in the backend API (`/api/files/`, processed by Celery) but has no UI.** Checked: the frontend has no upload code and no call to `/files/`. Only API users can import.
+- Reports can **export** CSV. The export uses the same columns the importer accepts.
+- The insight is **rule-based** (plain arithmetic on your own records). There is no machine learning and no AI.
+- Reports rows can add up to a cent more or less than the total, because each row is rounded and the total is calculated from unrounded values. A footnote on the page says so.
+- Month-over-month percentages are shown only when last month has at least 7 distinct logged days.
+- No goals, notifications, community, or settings page (deleted as fake).
+- Individuals only. The `Company` model exists internally (one per user).
+
+## Testing
+- **No frontend tests.** Only `npm run build` and `npm run lint` run on the frontend.
+- Backend: 85 automated tests plus a 37-check API smoke script.
+- Manual testing: **Chrome only, on the Vite dev server, at 1280 px and 360 px (DevTools device emulation).** Not tested: Safari, Firefox, a real phone, a production build behind a real host, other widths in between.
+- No CI yet (planned for D23). No load testing.
+
+## Found during the D21b walkthrough
+(Appended after the walkthrough, see `docs/bugs.md` UI table.)

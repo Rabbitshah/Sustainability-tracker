@@ -1,0 +1,26 @@
+# Deploy gate (D25 must not start until the owner items are ticked)
+
+Written 2026-11-21 (D21b). Claude ticks nothing in the "Owner" rows. Tick a box only after you have done the check yourself.
+
+| Done | Item | Owner | How to check |
+|---|---|---|---|
+| [ ] | Factors verified against BOTH official files: CEA CO2 Baseline Database (electricity 0.727, FY 2023-24, Table B, PDF page 31) and the UK DESNZ/DEFRA 2026 conversion factors spreadsheet (fuel 2.075, transport 0.16591, water 0.19130, waste 0.49729). Waste is the "OWNER TO CONFIRM" item in `docs/KNOWN-LIMITATIONS.md`. | Maanav | Open both files, compare each number with `backend/core/conversions.py`. |
+| [ ] | 10-minute visual check at desktop width AND phone width (see list below) | Maanav | Run the app, use the list below. |
+| [ ] | Real CORS origin set (`CORS_ALLOWED_ORIGINS` = the deployed frontend URL, https, no wildcard; `CORS_ALLOW_ALL_ORIGINS` stays false; `DJANGO_ALLOWED_HOSTS` set to the real API host) | Maanav + Claude at D25/D26 | Browser call from the live frontend works; a call from another origin is blocked (smoke check "CORS blocks unknown origin"). |
+| [ ] | `DJANGO_SECRET_KEY` set on the host, at least 32 characters, not the dev key | Maanav | The backend refuses to boot without it. Never paste the value in chat or in a file in the repo. |
+| [ ] | `DJANGO_DEBUG` is false (or unset; default false) on the host | Maanav | A bad URL returns the JSON 404, not Django's yellow debug page. |
+| [ ] | `DATABASE_SSL_REQUIRE` decided (true if the host's Postgres needs SSL; default is false) | Maanav | Write the decision and the reason here: ____ |
+| [ ] | `VITE_API_URL` set for the deploy build (the frontend is built with the live API URL) | Maanav + Claude at D26 | Built files contain the live API URL, not `127.0.0.1`. |
+| [ ] | Dev database backup note: the dev DB is throwaway and is not migrated to production. Backup CSV of deleted dev rows: `~/Projects/ecotracker-dev-rows-backup.csv`. Decide if you keep or delete it. Also delete `backend/tokens.txt` and `backend/media/uploads/tokens.txt` yourself. | Maanav | `ls` shows them gone. |
+| [ ] | Free-tier limits of the chosen hosts verified AT DEPLOY TIME (sleep behaviour, database size and expiry, build minutes). Not checked now on purpose. | Maanav + Claude at D25 | Read the host's pricing/limits page that day. |
+
+## The 10-minute visual check (desktop 1280 px, then phone width ~360 px)
+Use a throwaway account. At each page, look for: text cut off, things overlapping, sideways page scroll, buttons too small to tap, wrong numbers.
+
+1. **Landing (`/`, logged out):** every sentence is true; "Sign up" and "Log in" work; no empty sections; no sideways scroll at phone width.
+2. **Signup:** weak password (for example `1234`) shows the red server messages; an existing email shows an error; the show-password button is easy to tap on a phone.
+3. **Logs:** the form, the five category cards (factor, unit, source line), the "source" links open the right pages (UK page, CEA PDF), the live estimate matches the saved value, 0 / empty / too-large quantity shows an inline error, recent entries list.
+4. **Dashboard with data:** the three kg tiles, donut, 7-day chart, recent activity table (scrolls sideways on a phone, the page itself does not), insight text says "Rule-based insight". Also look at an empty account.
+5. **Reports:** the title comes first, then the filters (phone); each category filter changes the totals; "Export CSV" downloads a file whose total equals the screen total; the footnote about unrounded totals is visible.
+6. **404:** open `/nothing-here`; the page says "Page not found" and the link goes back.
+7. **Logout:** log out from the top bar/sidebar; you land on `/login`; Back does not show dashboard data.
