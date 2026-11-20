@@ -26,7 +26,7 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D19 | DONE | Reports rebuilt on real data (API labels, filters by key, newest first, CSV `date,category,value,unit,co2e_kg`, half-up rounding). Server decides month-over-month fairness: >= 7 distinct logged days last month (`/kpis/comparison/`, insight text); Dashboard "% vs yesterday" removed. `download_report` endpoints, `reports.py`, their tests and reportlab deleted. Signup footer removed. 87 tests, smoke 38/38, 2 mutation checks on the 7-day rule. F10, F11, F13 fixed. New: F21 Landing claims. |
 | D20 | DONE | 5 sourced factors (CEA India grid, UK DESNZ/DEFRA 2026), Food dropped, `source`/`source_url` served and shown on Logs cards, `co2e_impact` now 5 dp (migration 0008). Fresh-account walkthrough: stored co2e = factor exactly for all 5. 88 tests, smoke 38/38, 1 mutation check. Old dev rows with category food/banana/electricity remain (see bugs.md). |
 | D21a | DONE | Cleanup: 18 old dev rows deleted (backup CSV outside repo), exact source URLs, honest Landing (F21), Reports footnote, stray PDF comments, `/kpis/monthly/` removed (85 tests, smoke 37/37), walkthrough.md deleted, 360 px fixes (sidebar, Dashboard table). Findings F22-F27 in bugs.md. |
-| D21b | TODO | Final walkthrough, `docs/KNOWN-LIMITATIONS.md`, deploy gate checklist, week-3 summary, user visual check. |
+| D21b | IN PROGRESS | Final walkthrough, `docs/KNOWN-LIMITATIONS.md`, deploy gate checklist, week-3 summary, user visual check. |
 | D22+ | TODO | Week 4, each day shifted by one (D23 CI ... D28 tag v1.0). The D28 buffer day is absorbed. |
 
 ## Decisions
@@ -71,6 +71,16 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - Landing (F21): TRUE claims only (sign up; log in 5 categories; sourced factors; dashboard; reports with filters + CSV; "rule-based" insight, never "AI"/"machine learning"). No integrations, PDF, community, user counts, testimonials, stats or copyright year. Sections that cannot be made true are deleted.
 - Reports gets the footnote "Totals are calculated from unrounded values."
 - Stray PDF mentions in Dockerfile and settings.py comments are deleted. `/kpis/monthly/` is deleted if nothing calls it. `walkthrough.md` is deleted if it only describes the UI.
+- D21b decisions (2026-11-21). After D21b: CI, prod containers, deploy, README, polish (Week 4 numbering as above).
+  - F22: ONE shared half-up kg formatter (`services/format.ts` `formatKg`) used by Dashboard, Reports, Logs and the charts. After the change `grep -rn "toFixed(" sustainability-frontend/src` returns only the helper. No new test framework.
+  - F23: `/` shows Landing to anonymous visitors; logged-in users go to the Dashboard. `/landing` keeps working or redirects (stated in the commit).
+  - F24: Reports title first, filters below, at 360 px.
+  - F25: Signup and Login show-password buttons get a tap target of at least 40 px.
+  - F26: Reports monthly chart uses bars if that is a few-line change; otherwise defer and say why.
+  - F27: find 0.727 (FY 2023-24 weighted average) in the CEA PDF at https://cea.nic.in/api/cdm-report-version/view-pdf/en/76 (Appendix C emission factors). Report page and exact row label. If not found: STOP that item, change no factor.
+  - `project_overview.md` (stale) is deleted; if it holds anything unique, tell the owner first.
+  - Hours for week 2 and week 3 are "not recorded" (written exactly so).
+  - The owner approved pushing the unpushed commits at the END of D21b, normal push, no force, after everything passes.
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
 ## NOT doing
