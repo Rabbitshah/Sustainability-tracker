@@ -28,7 +28,8 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D21a | DONE | Cleanup: 18 old dev rows deleted (backup CSV outside repo), exact source URLs, honest Landing (F21), Reports footnote, stray PDF comments, `/kpis/monthly/` removed (85 tests, smoke 37/37), walkthrough.md deleted, 360 px fixes (sidebar, Dashboard table). Findings F22-F27 in bugs.md. |
 | D21b | DONE (owner items open) | F22-F26 fixed in separate commits (`formatKg`, Landing at `/`, Reports order, 40 px tap target, bar chart), F27 checked (0.727 = CEA Appendix C Table B, PDF p.31), `project_overview.md` deleted. Browser walkthrough 56/56 PASS at 1280 and 360 px (scripted headless Chrome, see bugs.md). New: `docs/KNOWN-LIMITATIONS.md`, `docs/DEPLOY-GATE.md`, `docs/week3-summary.md`. 85 tests OK, smoke 37/37, build + lint pass. STILL OPEN for the owner: factors check (waste = OWNER TO CONFIRM), the 10-minute visual check, tokens.txt, backup CSV. These gate D25. |
 | D23 | DONE | `.github/workflows/ci.yml`: backend (Postgres 16, Python 3.11, `makemigrations --check`, 85 tests) and frontend (Node 22, lint, build). Actions pinned to v7 (verified with `gh api`). First run RED and found a real bug: `packaging` was missing from a clean install (kombu imports it, does not declare it) -> pinned. Green run 44881907534 (backend 49 s, frontend 23 s). Red proof: throwaway branch `ci-red-check` failed the backend job (run 44882003558), then deleted locally and on origin. Smoke stays out of CI. |
-| D24+ | TODO | Prod containers (D24), deploy (D25/D26), README (D27), polish + tag v1.0 (D28, includes F28-F30). D22 has no task (the shift left it empty). |
+| D24 | IN PROGRESS | Production containers, run locally only. NO deploy today (decisions below). |
+| D25+ | TODO | Deploy backend + DB (D25), frontend (D26), README (D27), polish + tag v1.0 (D28, includes F28-F30). |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
@@ -89,6 +90,12 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - CI must be able to fail: proved with a throwaway branch `ci-red-check` (one backend test broken on purpose), deleted afterwards. `hardening` never contains the broken test.
 - Repo visibility (owner decision, 2026-11-21): PRIVATE. Claude does not change it; the owner runs the change on GitHub. Not verified: Actions minutes limits for a private repo and whether the chosen hosts can read a private repo (check at D25).
 - Owner statement (2026-11-21): the CEA 2023-24 electricity value is provisional (noted in `docs/KNOWN-LIMITATIONS.md`).
+- D24 (decided 2026-11-21): production containers, run locally. No deploy; hosts are chosen at D25, Claude picks none.
+- Demo topology = web (gunicorn) + PostgreSQL only. No Redis, no Celery worker in the demo. Dev compose keeps Celery. CSV import has no UI; the demo has no import worker (documented in KNOWN-LIMITATIONS). With no worker the import endpoint must answer with a clear error, never hang or 500.
+- Static files: decided by reading the Django and WhiteNoise docs. Prod is JSON-only (no admin, no browsable API), so Django serves no static files and WhiteNoise is not added. The frontend is served by its own container.
+- The frontend production image serves the SPA with history-API fallback (reload of /dashboard, /logs, /reports and unknown URLs return index.html).
+- `.claude/` goes in `.gitignore`; `handoff.md` stays local via `.git/info/exclude`. The merged leftover worktree branch `worktree-d21b-docs` was removed after `git branch --merged` showed it merged.
+- CI gets a job that builds both production images (nothing pushed).
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
 ## NOT doing
