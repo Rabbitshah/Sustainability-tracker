@@ -6,3 +6,4 @@ dj-database-url==3.1.2
 psycopg2-binary==2.9.13
 celery==5.6.3
 redis==8.1.0
+packaging==26.3  # kombu 5.7.0 imports it (redis transport) but does not declare it
