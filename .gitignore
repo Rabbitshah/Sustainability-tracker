@@ -25,3 +25,6 @@ sustainability-frontend/dist/
 
 # Production env (local run only; .env.prod.example is committed)
 .env.prod
+
+# Screenshots stay local until the README (D27); add the chosen ones with git add -f
+docs/screenshots/
