@@ -12,6 +12,7 @@ Written 2026-11-21 (D21b). Claude ticks nothing in the "Owner" rows. Tick a box 
 | [ ] | `DATABASE_SSL_REQUIRE` decided (true if the host's Postgres needs SSL; default is false) | Maanav | Write the decision and the reason here: ____ |
 | [ ] | `VITE_API_URL` set for the deploy build (the frontend is built with the live API URL) | Maanav + Claude at D26 | Built files contain the live API URL, not `127.0.0.1`. |
 | [ ] | Dev database backup note: the dev DB is throwaway and is not migrated to production. Backup CSV of deleted dev rows: `~/Projects/ecotracker-dev-rows-backup.csv`. Decide if you keep or delete it. Also delete `backend/tokens.txt` and `backend/media/uploads/tokens.txt` yourself. | Maanav | `ls` shows them gone. |
+| [ ] | CI is green on the release commit (backend and frontend jobs). | Claude checks, Maanav confirms | `gh run list --branch hardening --limit 1` shows `success`; the same commit hash as the release. |
 | [ ] | Free-tier limits of the chosen hosts verified AT DEPLOY TIME (sleep behaviour, database size and expiry, build minutes). Not checked now on purpose. | Maanav + Claude at D25 | Read the host's pricing/limits page that day. |
 
 ## The 10-minute visual check (desktop 1280 px, then phone width ~360 px)

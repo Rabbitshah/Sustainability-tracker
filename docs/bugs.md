@@ -209,3 +209,6 @@ Not fixed, noted: Signup still shows "(c) 2024 EcoTrack Sustainability. All righ
 - **F29 (Low, docs):** the root `Commands` file still says `cd frontend` (the folder is `sustainability-frontend`, same as the Docs item above) and uses the old `docker-compose` command. Left untouched (not dead, just wrong).
 - **F30 (Info):** "Total emissions" on Dashboard tiles is 1-decimal and the donut caption is 2-decimal (25.5 vs 25.52 in the same screen). Intended, but can look like a mismatch.
 - Not tested in D21b: Safari/Firefox, a real phone, a production build, widths other than 360 and 1280, a real month rollover, Dashboard Retry at 360, signup existing-email at 1280.
+
+## D23 CI findings (2026-11-21)
+- **F31 (fixed):** `backend/requirements.txt` did not install `packaging`. kombu 5.7.0 imports it in its redis transport but does not declare it, so a clean install failed every upload test (`ModuleNotFoundError: No module named 'packaging'`). The Docker image only had it through pip/wheel tooling. Pinned `packaging==26.3` (exists on PyPI, uploaded 2026-08-04). Found by the first CI run; D24 production containers would have hit it if the base image changed.
