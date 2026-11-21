@@ -14,7 +14,6 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-from django.contrib import admin
 from django.urls import path, include
 from django.http import JsonResponse
 from rest_framework_simplejwt.views import (
@@ -28,7 +27,6 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
     path('api/', include('core.urls')),
     path('api/health/', lambda request: JsonResponse({'status': 'ok'}), name='health_check'),
     
@@ -38,7 +36,6 @@ urlpatterns = [
     path('api/accounts/login/', TokenObtainPairView.as_view(), name='accounts_login'),
     path('api/accounts/register/', register_user, name='accounts_register'),
     
-    path('api-auth/', include('rest_framework.urls')),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

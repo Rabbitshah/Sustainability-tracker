@@ -1,4 +1,6 @@
+from django.conf import settings
 from rest_framework import viewsets
+from rest_framework.exceptions import APIException
 from rest_framework.permissions import AllowAny
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
@@ -102,6 +104,12 @@ class EmissionRecordViewSet(viewsets.ModelViewSet):
         value = data.get('value', serializer.instance.value)
         serializer.save(co2e_impact=calculate_co2e(category, value))
 
+class ImportDisabled(APIException):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = "CSV import is not available in this deployment."
+    default_code = "import_disabled"
+
+
 class UploadedFileViewSet(viewsets.ModelViewSet):
     queryset = UploadedFile.objects.none()
     serializer_class = UploadedFileSerializer
@@ -114,6 +122,11 @@ class UploadedFileViewSet(viewsets.ModelViewSet):
 
         company_ids = Company.objects.filter(owner=user).values_list("id", flat=True)
         return UploadedFile.objects.filter(company_id__in=company_ids)
+
+    def create(self, request, *args, **kwargs):
+        if not settings.CSV_IMPORT_ENABLED:
+            raise ImportDisabled()
+        return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         company = get_or_create_user_company(self.request.user)

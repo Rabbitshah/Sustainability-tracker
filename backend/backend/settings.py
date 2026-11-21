@@ -34,6 +34,19 @@ if len(SECRET_KEY) < 32:
 DEBUG = _env_bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 
+# Set DJANGO_BEHIND_HTTPS_PROXY=True ONLY on a host whose proxy terminates HTTPS, strips any
+# client-sent X-Forwarded-Proto and sets it itself (Django 5.2 docs, SECURE_PROXY_SSL_HEADER).
+# Off by default so the local production stack works over plain http.
+BEHIND_HTTPS_PROXY = _env_bool("DJANGO_BEHIND_HTTPS_PROXY", False)
+if BEHIND_HTTPS_PROXY:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]  # container/host health probes may use plain http
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # shortcut: 1 hour only, because HSTS cannot be undone early. Raise it once the live site is confirmed fine.
+    SECURE_HSTS_SECONDS = 3600
+
 # ------------------------------------------------------------------------------
 # APPS & MIDDLEWARE
 # ------------------------------------------------------------------------------
@@ -114,6 +127,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 REST_FRAMEWORK = {
+    # JSON only: no browsable API, so production needs no static files (and no WhiteNoise).
+    'DEFAULT_RENDERER_CLASSES': ('rest_framework.renderers.JSONRenderer',),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
@@ -171,5 +186,9 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = TIME_ZONE
+
+# The demo deployment has no Celery worker. Set CSV_IMPORT_ENABLED=False there and the import
+# endpoint answers 503 at once instead of queueing work nobody will run.
+CSV_IMPORT_ENABLED = _env_bool("CSV_IMPORT_ENABLED", True)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
