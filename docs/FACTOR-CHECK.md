@@ -134,7 +134,7 @@ Official value = computed from the file (UK rows: file value; waste: tonne value
 | water | 0.19130 | 0.1913 | cubic metres (kg CO2e) | yes | yes |
 
 Notes:
-- waste: the file gives 497.28993 kg CO2e per tonne. 497.28993 / 1000 = 0.49728993. The code stores 0.49729, which is that value rounded to 5 decimals (difference 0.00000007 kg per kg, a relative difference of about 1.4e-7). It is not bit-for-bit equal; it is the 5-decimal rounding.
+- waste: the factor is stored as 0.49729, rounded to 5 decimals from 497.28993 kg per tonne (0.49728993 per kg). The file gives 497.28993 kg CO2e per tonne. 497.28993 / 1000 = 0.49728993. The code stores 0.49729, which is that value rounded to 5 decimals (difference 0.00000007 kg per kg, a relative difference of about 1.4e-7). It is not bit-for-bit equal; it is the 5-decimal rounding.
 - The UK factors are for the UK. The file labels them "Scope 1/3" company-reporting factors. See `docs/KNOWN-LIMITATIONS.md` for the UK-in-India caveat.
 - Not checked here: the Excel database file behind the CEA PDF (it has more decimals than the PDF).
 

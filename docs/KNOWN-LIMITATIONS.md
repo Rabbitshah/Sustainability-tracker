@@ -6,8 +6,9 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 - **Four of the five factors are UK government factors used in an India app.** Fuel (petrol), transport (average car), water and waste come from the UK DESNZ/DEFRA 2026 conversion factors. They are not India-specific. A car, a litre of petrol or a cubic metre of water in India may have a different footprint.
 - **Electricity is the CEA weighted average for FY 2023-24: 0.727 kg CO2/kWh.** CEA reports **CO2**, not CO2e. Other greenhouse gases from the grid are not included, so the electricity number is a little low compared with a CO2e figure.
 - **The 0.727 is the "including cross-border transfers" value.** CEA also publishes 0.729 for the same year excluding imports. We use the first one. See the source notes below.
-- **Waste factor: OWNER TO CONFIRM.** 0.49729 kg CO2e/kg (household residual waste to landfill) came from a published 2026 table, not from me opening the official spreadsheet. The owner must confirm the number against the official UK file before deploy.
+- **Waste factor: checked against the official files.** `docs/FACTOR-CHECK.md` (2026-11-21) found the row "Household residual waste / Landfill" at 497.28993 kg CO2e **per tonne** (0.49728993 per kg). The factor is stored as 0.49729, rounded to 5 decimals from that value. The owner accepted the rounding.
   - [x] Owner confirmed waste 0.49729 against the official UK 2026 spreadsheet (ticked 2026-11-21 at the owner's explicit request, after reading `docs/FACTOR-CHECK.md`; the owner accepted the 5-decimal rounding)
+- **Factors count direct emissions only** (fuel combustion, grid CO2, direct vehicle emissions). Upstream well-to-tank emissions are excluded (for example 0.04399 kg CO2e/km for an average car in the UK 2026 set).
 - Food is not tracked. There is no honest single factor for "1 kg of food".
 - Factors are fixed in code. Changing a factor does not recompute old records (each record stores the CO2e it had when it was saved).
 - The CEA link shown on the Logs page opens the CEA "User Guide" PDF (Version 20.0, December 2024). The 0.727 value is inside it (see below).
@@ -20,7 +21,7 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 - Table A on the same page (excluding imports) gives 0.729 for 2023-24. The app uses Table B.
 - Footnote (2): imports from other countries use an emission factor of zero. The page says values are rounded to two decimals there and the Excel file has more decimals; the CEA text states 0.727 with three.
 - The asterisk on 2023-24* is explained as "BM and CM calculation ... accounted for RE generation".
-- **Owner statement (2026-11-21): the 2023-24 value is provisional.** The 0.727 may change when CEA publishes the final figure; re-check it before a later release. (I did not verify this myself.)
+- The CEA guide (page 10) calls the FY 2023-24 captive-power estimate provisional; the 0.727 value itself is not labelled provisional. Newer CEA releases may exist; check when updating.
 
 ## Dates and time zones
 - The server uses **UTC**. The server accepts a date up to UTC today + 1 day (so users east of UTC can log "today").
