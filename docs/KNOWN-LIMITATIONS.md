@@ -19,7 +19,8 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 - Same value appears in the body text on PDF page 15 ("Weighted Average factor ... = 0.727 tCO2/MWh (Table S)") and PDF page 24 (row 2023-24*, 0.727).
 - Table A on the same page (excluding imports) gives 0.729 for 2023-24. The app uses Table B.
 - Footnote (2): imports from other countries use an emission factor of zero. The page says values are rounded to two decimals there and the Excel file has more decimals; the CEA text states 0.727 with three.
-- The asterisk on 2023-24* is explained as "BM and CM calculation ... accounted for RE generation". I did not check whether 2023-24 is marked provisional.
+- The asterisk on 2023-24* is explained as "BM and CM calculation ... accounted for RE generation".
+- **Owner statement (2026-11-21): the 2023-24 value is provisional.** The 0.727 may change when CEA publishes the final figure; re-check it before a later release. (I did not verify this myself.)
 
 ## Dates and time zones
 - The server uses **UTC**. The server accepts a date up to UTC today + 1 day (so users east of UTC can log "today").

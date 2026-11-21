@@ -87,6 +87,8 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 - No secrets in the workflow. Dummy `DJANGO_SECRET_KEY` (32+ characters, tests only). `permissions: contents: read`. `concurrency` cancels superseded runs. Triggers: push and pull_request on `hardening` and `main`. Actions are pinned to major version tags that were verified to exist.
 - F28, F29, F30 are polish (D28); not touched on D23. The CI status badge goes in the README at D27. Repo visibility is the owner's decision; Claude does not change it.
 - CI must be able to fail: proved with a throwaway branch `ci-red-check` (one backend test broken on purpose), deleted afterwards. `hardening` never contains the broken test.
+- Repo visibility (owner decision, 2026-11-21): PRIVATE. Claude does not change it; the owner runs the change on GitHub. Not verified: Actions minutes limits for a private repo and whether the chosen hosts can read a private repo (check at D25).
+- Owner statement (2026-11-21): the CEA 2023-24 electricity value is provisional (noted in `docs/KNOWN-LIMITATIONS.md`).
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
 ## NOT doing
