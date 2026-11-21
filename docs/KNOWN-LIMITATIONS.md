@@ -7,7 +7,7 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 - **Electricity is the CEA weighted average for FY 2023-24: 0.727 kg CO2/kWh.** CEA reports **CO2**, not CO2e. Other greenhouse gases from the grid are not included, so the electricity number is a little low compared with a CO2e figure.
 - **The 0.727 is the "including cross-border transfers" value.** CEA also publishes 0.729 for the same year excluding imports. We use the first one. See the source notes below.
 - **Waste factor: OWNER TO CONFIRM.** 0.49729 kg CO2e/kg (household residual waste to landfill) came from a published 2026 table, not from me opening the official spreadsheet. The owner must confirm the number against the official UK file before deploy.
-  - [ ] Owner confirmed waste 0.49729 against the official UK 2026 spreadsheet
+  - [x] Owner confirmed waste 0.49729 against the official UK 2026 spreadsheet (ticked 2026-11-21 at the owner's explicit request, after reading `docs/FACTOR-CHECK.md`; the owner accepted the 5-decimal rounding)
 - Food is not tracked. There is no honest single factor for "1 kg of food".
 - Factors are fixed in code. Changing a factor does not recompute old records (each record stores the CO2e it had when it was saved).
 - The CEA link shown on the Logs page opens the CEA "User Guide" PDF (Version 20.0, December 2024). The 0.727 value is inside it (see below).
