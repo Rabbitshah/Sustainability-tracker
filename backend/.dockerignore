@@ -1,0 +1,14 @@
+# Keep secrets, local data and junk out of every image built from this folder.
+.env
+.env.*
+!.env.example
+tokens.txt
+db.sqlite3
+media/
+test_emissions.csv
+__pycache__/
+*.pyc
+.git
+.dockerignore
+Dockerfile
+Dockerfile.prod
