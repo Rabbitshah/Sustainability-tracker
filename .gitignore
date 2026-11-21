@@ -19,3 +19,9 @@ sustainability-frontend/dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Claude Code local state
+.claude/
+
+# Production env (local run only; .env.prod.example is committed)
+.env.prod
