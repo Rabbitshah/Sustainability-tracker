@@ -68,3 +68,14 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  prod-images:
+    # Proves both production images still build. Nothing is pushed anywhere.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build backend image
+        run: docker build -f backend/Dockerfile.prod -t ecotracker-backend:ci backend
+      - name: Build frontend image
+        run: docker build -t ecotracker-frontend:ci --build-arg VITE_API_URL=https://api.example.invalid/api sustainability-frontend
