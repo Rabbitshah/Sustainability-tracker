@@ -2,11 +2,14 @@
 
 Run from the repo root while `docker compose up` is running:
     docker compose exec backend python scripts/smoke_api.py
+Against the no-worker production stack (from the host, stdlib only):
+    SMOKE_NO_WORKER=1 python3 backend/scripts/smoke_api.py http://localhost:8000
 
 Each check prints PASS or FAIL. A FAIL means a bug or security hole.
 It creates throwaway users/records (smoke_*@example.com) in the dev DB.
 """
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -16,6 +19,8 @@ from datetime import date
 from decimal import Decimal
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
+# SMOKE_NO_WORKER=1: the stack has no Celery worker (demo), so the upload checks are replaced by one 503 check.
+NO_WORKER = os.environ.get("SMOKE_NO_WORKER") == "1"
 results = []
 
 
@@ -181,39 +186,45 @@ for p in ("total", "category", "ai_advice", "comparison"):
     check(f"A GET /kpis/{p}/ -> 200", s == 200, f"{s} {t[:120]!r}")
 
 # ---------- CSV upload ----------
-before = count(tokA)
-good = f"date,category,value,unit\n{today},energy,10,kWh\n{today},fuel,2,L\n".encode()
-body, hd = multipart({"file_type": "csv"}, "good.csv", good)
-s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
-check("upload good CSV -> 201", s == 201, f"{s} {t[:200]!r}")
-added = 0
-for _ in range(15):
-    added = count(tokA) - before
-    if added >= 2:
-        break
-    time.sleep(1)
-check("good CSV creates 2 records (worker ran)", added == 2, f"added {added}")
+if NO_WORKER:
+    # Demo topology: no Celery worker, CSV_IMPORT_ENABLED=False. The endpoint must refuse at once.
+    body, hd = multipart({"file_type": "csv"}, "good.csv", b"date,category,value,unit\n")
+    s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
+    check("import switched off: upload -> 503 with a message", s == 503 and "detail" in (jget(t) or {}), f"{s} {t[:120]!r}")
+else:
+    before = count(tokA)
+    good = f"date,category,value,unit\n{today},energy,10,kWh\n{today},fuel,2,L\n".encode()
+    body, hd = multipart({"file_type": "csv"}, "good.csv", good)
+    s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
+    check("upload good CSV -> 201", s == 201, f"{s} {t[:200]!r}")
+    added = 0
+    for _ in range(15):
+        added = count(tokA) - before
+        if added >= 2:
+            break
+        time.sleep(1)
+    check("good CSV creates 2 records (worker ran)", added == 2, f"added {added}")
 
-before = count(tokA)
-badcsv = b"foo,bar\n1,2\n"
-body, hd = multipart({"file_type": "csv"}, "bad.csv", badcsv)
-s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
-resp = jget(t) or {}
-up = {}
-for _ in range(15):  # the worker sets status; poll until it leaves "pending"
-    if s != 201 or "id" not in resp:
-        break
-    _, t2, _ = call("GET", f"/api/files/{resp['id']}/", token=tokA)
-    up = jget(t2) or {}
-    if up.get("status") != "pending":
-        break
-    time.sleep(1)
-check("bad CSV ends as status=failed with an error message", s in (400, 422) or (up.get("status") == "failed" and up.get("error")), f"{s} {up}")
-check("bad CSV adds no records", count(tokA) == before, f"added {count(tokA) - before}")
+    before = count(tokA)
+    badcsv = b"foo,bar\n1,2\n"
+    body, hd = multipart({"file_type": "csv"}, "bad.csv", badcsv)
+    s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
+    resp = jget(t) or {}
+    up = {}
+    for _ in range(15):  # the worker sets status; poll until it leaves "pending"
+        if s != 201 or "id" not in resp:
+            break
+        _, t2, _ = call("GET", f"/api/files/{resp['id']}/", token=tokA)
+        up = jget(t2) or {}
+        if up.get("status") != "pending":
+            break
+        time.sleep(1)
+    check("bad CSV ends as status=failed with an error message", s in (400, 422) or (up.get("status") == "failed" and up.get("error")), f"{s} {up}")
+    check("bad CSV adds no records", count(tokA) == before, f"added {count(tokA) - before}")
 
-body, hd = multipart({"file_type": "csv"}, "evil.exe", b"MZ\x90\x00", "application/octet-stream")
-s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
-check("non-csv/pdf extension rejected (400)", s == 400, f"got {s}")
+    body, hd = multipart({"file_type": "csv"}, "evil.exe", b"MZ\x90\x00", "application/octet-stream")
+    s, t, _ = call("POST", "/api/files/", token=tokA, headers=hd, raw=body)
+    check("non-csv/pdf extension rejected (400)", s == 400, f"got {s}")
 
 # ---------- misc config / security ----------
 s, t, _ = call("GET", "/api/this-route-does-not-exist/")
