@@ -45,9 +45,9 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 
 ## Testing
 - **No frontend tests.** Only `npm run build` and `npm run lint` run on the frontend.
-- Backend: 85 automated tests plus a 37-check API smoke script.
+- Backend: 89 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
 - Manual testing: **Chrome only, on the Vite dev server, at 1280 px and 360 px (DevTools device emulation).** Not tested: Safari, Firefox, a real phone, a production build behind a real host, other widths in between.
-- CI (GitHub Actions, D23) runs the backend tests (85, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is NOT in CI** because it needs Celery and Redis. Run it by hand before a release: `docker compose exec backend python scripts/smoke_api.py`.
+- CI (GitHub Actions, D23) runs the backend tests (89, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is NOT in CI** because it needs Celery and Redis. Run it by hand before a release: `docker compose exec backend python scripts/smoke_api.py`.
 - CI does not run any browser test, and there are no frontend tests. No load testing.
 
 ## Found during the D21b walkthrough
@@ -57,3 +57,12 @@ All 56 browser checks passed (see `docs/bugs.md`, "D21b final walkthrough"). New
 - The root `Commands` file is out of date (`cd frontend`, old `docker-compose` command) (F29).
 - The browser walkthrough used headless Chrome driven by a script, not a human. The owner's 10-minute visual check (`docs/DEPLOY-GATE.md`) is still needed.
 - Backend-down error state was only run on the Dashboard at 1280 px; the 360 px error state was not run.
+
+## Demo deployment (D24)
+- **The demo has no import worker.** The production stack is web (gunicorn) + PostgreSQL + the static frontend. There is no Redis and no Celery worker, so `CSV_IMPORT_ENABLED=False` and `POST /api/files/` answers `503 {"detail": "CSV import is not available in this deployment."}` at once. Everything the frontend uses (auth, emissions, categories, kpis, health) works without Redis; verified by the smoke script (33/33) and a browser run against the production stack.
+- If the import is enabled but Redis is down, the endpoint is NOT guarded (not tested, may fail or wait). Only the dev stack (with Redis and the worker) is meant to run the import.
+- The production API is **JSON only**: the Django admin and the browsable API login were removed (the admin had no registered models). No static files are served by Django, so WhiteNoise is not used.
+- Migrations run when the web container starts (`migrate --noinput` before gunicorn). This is safe with ONE web instance. With several instances starting at once, run `migrate` as a separate release step instead.
+- HSTS is set to 1 hour only (when `DJANGO_BEHIND_HTTPS_PROXY=True`). `check --deploy` still warns about `SECURE_HSTS_INCLUDE_SUBDOMAINS` (W005) and `SECURE_HSTS_PRELOAD` (W021) on purpose: both are hard to undo and depend on the final domain.
+- The frontend image sets cache headers and the SPA fallback only. It adds no CSP or other security headers yet.
+- Base images use floating tags (`python:3.11-slim`, `node:22-alpine`, `postgres:16-alpine`, `nginx-unprivileged:1.28-alpine`). Rebuilds can pick up newer patch versions.

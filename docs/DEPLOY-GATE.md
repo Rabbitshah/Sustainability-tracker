@@ -26,3 +26,23 @@ Use a throwaway account. At each page, look for: text cut off, things overlappin
 5. **Reports:** the title comes first, then the filters (phone); each category filter changes the totals; "Export CSV" downloads a file whose total equals the screen total; the footnote about unrounded totals is visible.
 6. **404:** open `/nothing-here`; the page says "Page not found" and the link goes back.
 7. **Logout:** log out from the top bar/sidebar; you land on `/login`; Back does not show dashboard data.
+
+
+## Environment variables the host must set (names only, never values in the repo)
+Backend (`backend/Dockerfile.prod`, see `.env.prod.example`):
+
+| Name | Required | Note |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | yes | 32+ characters. The app refuses to start without it. |
+| `DJANGO_ALLOWED_HOSTS` | yes | The API host name(s), no scheme. The first one is used by the container healthcheck. |
+| `CORS_ALLOWED_ORIGINS` | yes | The frontend origin with `https://`, no wildcard. |
+| `CSRF_TRUSTED_ORIGINS` | yes | Same origin as above. |
+| `DATABASE_URL` | yes | `postgres://user:password@host:5432/dbname`. |
+| `DATABASE_SSL_REQUIRE` | decide | `True` if the host's Postgres needs SSL. |
+| `DJANGO_BEHIND_HTTPS_PROXY` | decide | `True` only if the host's proxy terminates HTTPS and sets `X-Forwarded-Proto` itself (Django docs: strip the client's header first). Turns on the proxy header, HTTPS redirect, secure cookies and 1 hour HSTS. |
+| `DJANGO_DEBUG` | no | Leave unset or `False`. |
+| `CSV_IMPORT_ENABLED` | yes in the demo | `False` (no worker). The compose file sets it. |
+| `PORT`, `WEB_CONCURRENCY` | no | Defaults 8000 and 2. Many hosts set `PORT` themselves. |
+
+Frontend: build argument `VITE_API_URL` (must end with `/api`). The build fails without it.
+Database container (compose only): `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`.
