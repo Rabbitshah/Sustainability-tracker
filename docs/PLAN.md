@@ -27,7 +27,8 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
 | D20 | DONE | 5 sourced factors (CEA India grid, UK DESNZ/DEFRA 2026), Food dropped, `source`/`source_url` served and shown on Logs cards, `co2e_impact` now 5 dp (migration 0008). Fresh-account walkthrough: stored co2e = factor exactly for all 5. 88 tests, smoke 38/38, 1 mutation check. Old dev rows with category food/banana/electricity remain (see bugs.md). |
 | D21a | DONE | Cleanup: 18 old dev rows deleted (backup CSV outside repo), exact source URLs, honest Landing (F21), Reports footnote, stray PDF comments, `/kpis/monthly/` removed (85 tests, smoke 37/37), walkthrough.md deleted, 360 px fixes (sidebar, Dashboard table). Findings F22-F27 in bugs.md. |
 | D21b | DONE (owner items open) | F22-F26 fixed in separate commits (`formatKg`, Landing at `/`, Reports order, 40 px tap target, bar chart), F27 checked (0.727 = CEA Appendix C Table B, PDF p.31), `project_overview.md` deleted. Browser walkthrough 56/56 PASS at 1280 and 360 px (scripted headless Chrome, see bugs.md). New: `docs/KNOWN-LIMITATIONS.md`, `docs/DEPLOY-GATE.md`, `docs/week3-summary.md`. 85 tests OK, smoke 37/37, build + lint pass. STILL OPEN for the owner: factors check (waste = OWNER TO CONFIRM), the 10-minute visual check, tokens.txt, backup CSV. These gate D25. |
-| D22+ | TODO | Week 4, each day shifted by one (D23 CI ... D28 tag v1.0). The D28 buffer day is absorbed. |
+| D23 | IN PROGRESS | CI only: `.github/workflows/ci.yml` (backend + frontend jobs), proven green on `hardening` and red on a throwaway branch. |
+| D24+ | TODO | Prod containers (D24), deploy (D25/D26), README (D27), polish + tag v1.0 (D28, includes F28-F30). D22 has no task (the shift left it empty). |
 
 ## Decisions
 - Audience: individuals. Keep `Company` model internally, no rename.
@@ -81,6 +82,11 @@ Goal: resume-ready personal carbon tracker. Live, tested, secure, documented. No
   - `project_overview.md` (stale) is deleted; if it holds anything unique, tell the owner first.
   - Hours for week 2 and week 3 are "not recorded" (written exactly so).
   - The owner approved pushing the unpushed commits at the END of D21b, normal push, no force, after everything passes.
+- D23 CI (decided 2026-11-21): CI only; later days as listed in the Plan section. One workflow, two jobs. Backend: PostgreSQL service with the same major as docker-compose (16), Python as in the backend Dockerfile (3.11), pinned `requirements.txt`, `manage.py makemigrations --check --dry-run`, `manage.py test`. Frontend: Node pinned to what Vite requires, `npm ci`, lint, build.
+- The smoke script stays OUT of CI (needs Celery and Redis); noted in `docs/KNOWN-LIMITATIONS.md`.
+- No secrets in the workflow. Dummy `DJANGO_SECRET_KEY` (32+ characters, tests only). `permissions: contents: read`. `concurrency` cancels superseded runs. Triggers: push and pull_request on `hardening` and `main`. Actions are pinned to major version tags that were verified to exist.
+- F28, F29, F30 are polish (D28); not touched on D23. The CI status badge goes in the README at D27. Repo visibility is the owner's decision; Claude does not change it.
+- CI must be able to fail: proved with a throwaway branch `ci-red-check` (one backend test broken on purpose), deleted afterwards. `hardening` never contains the broken test.
 - Stack stays: Django/DRF/SimpleJWT, Celery+Redis, React/Vite/TS/Tailwind. No Redux/TanStack Query.
 
 ## NOT doing
