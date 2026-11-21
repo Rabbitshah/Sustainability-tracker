@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [hardening, main]
+  pull_request:
+    branches: [hardening, main]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine # same major as docker-compose.yml
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: ecotracker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ecotracker"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Dummy values for tests only. Not secrets, never used outside this job.
+      DJANGO_SECRET_KEY: ci-only-dummy-key-for-tests-0123456789
+      DATABASE_URL: postgres://ci:ci-only-password@localhost:5432/ecotracker
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11" # same as backend/Dockerfile
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+      - name: Tests
+        run: python manage.py test
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sustainability-frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22 # Vite 7.3.1 needs ^20.19.0 || >=22.12.0
+          cache: npm
+          cache-dependency-path: sustainability-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
