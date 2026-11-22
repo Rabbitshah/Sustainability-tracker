@@ -153,7 +153,7 @@ export default function Dashboard() {
           label: day
             .toLocaleDateString(undefined, { weekday: "short" })
             .toUpperCase(),
-          value: Number(formatKg(dailyTotals.get(localIsoDate(day)) ?? 0)),
+          value: dailyTotals.get(localIsoDate(day)) ?? 0, // unrounded, so the weekly total matches the tiles
         });
       }
 
