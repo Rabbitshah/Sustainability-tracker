@@ -38,6 +38,7 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 ## Features that are missing or limited
 - **CSV import exists in the backend API (`/api/files/`, processed by Celery) but has no UI.** Checked: the frontend has no upload code and no call to `/files/`. Only API users can import.
 - Reports can **export** CSV. The export uses the same columns the importer accepts.
+- **The CSV `category` column holds internal keys** (`energy`, `fuel`, `waste`, `transport`, `water`), not the display labels, on purpose: an export can be re-imported by the importer.
 - The insight is **rule-based** (plain arithmetic on your own records). There is no machine learning and no AI.
 - Reports rows can add up to a cent more or less than the total, because each row is rounded and the total is calculated from unrounded values. A footnote on the page says so.
 - Month-over-month percentages are shown only when last month has at least 7 distinct logged days.
