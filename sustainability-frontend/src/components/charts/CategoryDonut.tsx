@@ -16,7 +16,7 @@ export default function CategoryDonut({ data }: Props) {
   }));
 
   return (
-    <div className="min-w-0 rounded-2xl border border-zinc-200 bg-white p-4 transition-colors">
+    <div className="h-full min-w-0 rounded-2xl border border-zinc-200 bg-white p-4 transition-colors">
       <div className="mb-3 flex items-center justify-between">
         <div>
           <p className="text-2xl font-semibold text-zinc-900 transition-colors">
@@ -47,8 +47,8 @@ export default function CategoryDonut({ data }: Props) {
                 data={withPercentages}
                 dataKey="value"
                 nameKey="category"
-                innerRadius={58}
-                outerRadius={92}
+                innerRadius="62%"
+                outerRadius="90%"
                 stroke="none"
               >
                 {withPercentages.map((_, index) => (

@@ -272,12 +272,8 @@ export default function Dashboard() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_1fr]">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-              <TrendChart data={trendData} total={weeklyTotal} />
-            </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-              <CategoryDonut data={categoryData} />
-            </div>
+            <TrendChart data={trendData} total={weeklyTotal} />
+            <CategoryDonut data={categoryData} />
           </div>
         </>
       ) : (
