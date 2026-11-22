@@ -204,13 +204,15 @@ export default function Dashboard() {
             Your logged activity and its estimated CO2e.
           </p>
         </div>
-        <Link
-          to="/logs"
-          className="inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-600"
-        >
-          <CirclePlus size={16} />
-          Log activity
-        </Link>
+        {hasData && (
+          <Link
+            to="/logs"
+            className="inline-flex items-center gap-2 rounded-xl bg-green-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-green-600"
+          >
+            <CirclePlus size={16} />
+            Log activity
+          </Link>
+        )}
       </div>
 
       {hasData ? (
