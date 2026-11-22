@@ -27,7 +27,16 @@ class EmissionRecordSerializer(serializers.ModelSerializer):
         model = EmissionRecord
         fields = '__all__'
         read_only_fields = ("company", "co2e_impact")
-        extra_kwargs = {"unit": {"required": False}}
+        extra_kwargs = {
+            "unit": {"required": False},
+            # The column holds 8 whole digits and 4 decimals. Breaking the digit limits means the
+            # number is far above MAX_VALUE, so say the same thing as validate_value below.
+            "value": {"error_messages": {
+                "max_whole_digits": f"Value must not exceed {MAX_VALUE:,}.",
+                "max_digits": f"Value must not exceed {MAX_VALUE:,}.",
+                "max_decimal_places": "Value can have at most 4 decimal places.",
+            }},
+        }
 
     def validate_value(self, value):
         if value <= 0:

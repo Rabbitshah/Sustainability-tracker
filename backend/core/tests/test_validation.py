@@ -46,6 +46,18 @@ class EmissionValidationTests(TestCase):
         self.assertEqual(self.post(value="1000000").status_code, 201)
         self.assertEqual(self.patch(value="1000000").status_code, 200)
 
+    def test_digit_limit_errors_say_the_same_as_the_one_million_limit(self):
+        # "123456789" has 9 whole digits (max_whole_digits); "12345678.12345" has 13 digits (max_digits).
+        for too_big in ("123456789", "12345678.12345"):
+            for r in (self.post(value=too_big), self.patch(value=too_big)):
+                self.assertEqual(r.status_code, 400)
+                self.assertEqual(r.data["value"], ["Value must not exceed 1,000,000."])
+
+    def test_too_many_decimal_places_has_a_plain_message(self):
+        r = self.post(value="1.123456")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.data["value"], ["Value can have at most 4 decimal places."])
+
     def test_date_up_to_utc_tomorrow_is_accepted_and_later_is_rejected(self):
         utc_today = datetime.now(timezone.utc).date()
         for ok in (utc_today, utc_today + timedelta(days=1)):
