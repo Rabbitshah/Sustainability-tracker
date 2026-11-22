@@ -270,7 +270,7 @@ export default function Reports() {
                   <p className="mb-2 text-sm font-semibold text-zinc-800">
                     Category split
                   </p>
-                  <div className="grid grid-cols-[120px_1fr] items-center gap-3 rounded-xl bg-zinc-50 p-3">
+                  <div className="grid grid-cols-1 items-center gap-3 rounded-xl bg-zinc-50 p-3 sm:grid-cols-[120px_1fr]">
                     <div className="h-28">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
@@ -292,14 +292,14 @@ export default function Reports() {
                     <ul className="space-y-1 text-sm">
                       {split.map((item, index) => (
                         <li key={item.category} className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-2 text-zinc-700">
+                          <span className="flex min-w-0 items-center gap-2 text-zinc-700">
                             <span
-                              className="h-2.5 w-2.5 rounded-full"
+                              className="h-2.5 w-2.5 shrink-0 rounded-full"
                               style={{ backgroundColor: COLORS[index % COLORS.length] }}
                             />
                             {item.category}
                           </span>
-                          <span className="font-semibold text-zinc-900">
+                          <span className="shrink-0 font-semibold whitespace-nowrap text-zinc-900">
                             {formatKg(item.value)} kg
                           </span>
                         </li>
@@ -313,7 +313,8 @@ export default function Reports() {
                 <p className="mb-2 text-sm font-semibold text-zinc-800">
                   Entries (newest first)
                 </p>
-                <table className="w-full text-left">
+                <div className="overflow-x-auto">
+                <table className="w-full min-w-[460px] text-left whitespace-nowrap">
                   <thead className="border-b border-zinc-100 text-xs text-zinc-500">
                     <tr>
                       <th className="py-2 font-medium">Date</th>
@@ -337,6 +338,7 @@ export default function Reports() {
                     ))}
                   </tbody>
                 </table>
+                </div>
                 {filteredLogs.length > PREVIEW_ROWS && (
                   <p className="mt-2 text-xs text-zinc-500">
                     Showing {PREVIEW_ROWS} of {filteredLogs.length} entries. The CSV has all of them.
