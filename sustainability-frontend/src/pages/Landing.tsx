@@ -2,11 +2,11 @@ import { Link } from "react-router-dom";
 import {
   BarChart3,
   FileText,
-  Leaf,
   Lightbulb,
   ListChecks,
   Scale,
 } from "lucide-react";
+import Logo from "../components/ui/Logo";
 
 // Every claim here must be true of the shipped app. No numbers, no integrations, no AI.
 const featureCards = [
@@ -52,12 +52,7 @@ export default function Landing() {
     <div className="min-h-screen bg-zinc-100 text-zinc-900">
       <header className="border-b border-zinc-200 bg-zinc-100/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-6 py-4">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-white">
-              <Leaf size={15} />
-            </div>
-            <span className="text-sm font-semibold">EcoTracker</span>
-          </div>
+          <Logo />
 
           <div className="flex items-center gap-2">
             <Link

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  Leaf,
   User,
   Mail,
   Lock,
@@ -10,6 +9,7 @@ import {
   ArrowRight,
   X,
 } from "lucide-react";
+import Logo from "../components/ui/Logo";
 import { api } from "../services/api";
 import { saveTokens } from "../services/auth";
 
@@ -54,14 +54,7 @@ export default function Signup() {
     <div className="min-h-screen bg-zinc-100">
       <header className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-green-500 text-white">
-              <Leaf size={14} />
-            </div>
-            <span className="text-2xl font-semibold text-zinc-900">
-              EcoTrack
-            </span>
-          </div>
+          <Logo />
 
           <Link
             to="/login"
@@ -84,10 +77,6 @@ export default function Signup() {
             <p className="mt-2 text-lg text-zinc-500">
               Start tracking your sustainable habits today.
             </p>
-          </div>
-
-          <div className="mt-5 h-30 overflow-hidden rounded-xl bg-linear-to-br from-green-950 via-green-900 to-emerald-700">
-            <div className="h-full w-full bg-linear-to-t from-black/20 via-transparent to-white/10" />
           </div>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
