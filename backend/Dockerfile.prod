@@ -24,4 +24,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD python -c "import os,urllib.request as u; h=os.environ.get('DJANGO_ALLOWED_HOSTS','localhost').split(',')[0].strip(); u.urlopen(u.Request('http://127.0.0.1:%s/api/health/' % os.environ.get('PORT','8000'), headers={'Host': h}), timeout=4)"
 
 # Migrations run at container start (single web instance; see docs/DEPLOY-GATE.md).
-CMD ["sh", "-c", "python manage.py migrate --noinput && exec gunicorn backend.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers ${WEB_CONCURRENCY:-2} --access-logfile - --worker-tmp-dir /dev/shm"]
+# seed_demo does nothing unless SEED_DEMO=True; if it fails the API still starts (the error is in the log).
+CMD ["sh", "-c", "python manage.py migrate --noinput && { python manage.py seed_demo || echo 'seed_demo failed, starting anyway'; } && exec gunicorn backend.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers ${WEB_CONCURRENCY:-2} --access-logfile - --worker-tmp-dir /dev/shm"]
