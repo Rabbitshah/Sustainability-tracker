@@ -7,6 +7,10 @@ import { isNetworkError } from "../services/errors";
 import WakingNotice from "../components/ui/WakingNotice";
 import { useSlowLoading } from "../services/useSlowLoading";
 
+const DEMO_EMAIL = "demo@example.com";
+// Set at build time on the demo host only. The demo password is public by design; it is not in git.
+const DEMO_PASSWORD: string = import.meta.env.VITE_DEMO_PASSWORD ?? "";
+
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -74,6 +78,28 @@ export default function Login() {
               Sign Up
             </Link>
           </div>
+
+          {DEMO_PASSWORD && (
+            <div className="mt-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm">
+              <p className="font-semibold text-green-800">Demo account</p>
+              <p className="mt-1 break-all text-zinc-700">
+                Email: <span className="font-mono">{DEMO_EMAIL}</span>
+              </p>
+              <p className="break-all text-zinc-700">
+                Password: <span className="font-mono">{DEMO_PASSWORD}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail(DEMO_EMAIL);
+                  setPassword(DEMO_PASSWORD);
+                }}
+                className="mt-3 rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-700"
+              >
+                Fill in the demo account
+              </button>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
