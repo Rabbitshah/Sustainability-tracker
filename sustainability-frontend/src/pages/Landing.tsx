@@ -75,8 +75,10 @@ export default function Landing() {
         <section className="mx-auto w-full max-w-6xl px-6 py-14 md:py-20">
           <div className="max-w-3xl">
             <h1 className="text-4xl font-bold leading-tight tracking-tight text-zinc-900 md:text-6xl">
-              Track your impact. <span className="text-green-500">Reduce</span>{" "}
-              your footprint.
+              <span className="block">Track your impact.</span>
+              <span className="block">
+                <span className="text-green-500">Reduce</span> your footprint.
+              </span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-zinc-600">
               A personal carbon tracker. Log what you use, see the estimated
@@ -105,11 +107,11 @@ export default function Landing() {
             What it does
           </h2>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-5">
             {featureCards.map((feature) => (
               <article
                 key={feature.title}
-                className="rounded-2xl border border-zinc-200 bg-white p-6"
+                className="w-full rounded-2xl border border-zinc-200 bg-white p-6 md:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.84rem)]"
               >
                 <div
                   className={`mb-5 flex h-10 w-10 items-center justify-center rounded-lg ${feature.iconClass}`}
