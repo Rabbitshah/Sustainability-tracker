@@ -89,3 +89,10 @@ Backend: Render free web service `ecotracker-api` (Singapore). Database: Neon Fr
 - The proxy header (`X-Forwarded-Proto`) is **proven by curl, not documented by Render**: HTTPS requests are not redirected, so it is being sent. Render could change this without notice.
 - CORS: an `Origin` with a trailing slash is also accepted by the API (same host). Browsers never send one, so this is not a risk.
 - Access tokens last 60 minutes and refresh tokens 1 day. A timeout, network error or 5xx during refresh no longer logs the user out; only a rejected or missing refresh token does.
+
+## Demo account (D26b)
+- `demo@example.com` is rebuilt at EVERY container start by `seed_demo` (only when `SEED_DEMO=True`): the demo user's entries are deleted and recreated. **Visitor edits to the demo account are lost** at the next start or deploy. Other accounts are never touched.
+- The demo password is **public by design**: it is shown on the Login page. It is set as `DEMO_PASSWORD` on the API and `VITE_DEMO_PASSWORD` on the static site (build time), and is not in git. Anyone can log in as the demo user, so never put real data in it.
+- **If the seed fails, the API still starts** (a failed seed must not take the whole API down). The failure is printed in the Render log as a Python error followed by `seed_demo failed, starting anyway`. In that case the demo login is missing or stale until the next successful start. Check the log after each deploy.
+- The seeded dates are relative to the day the container starts; an instance that runs for days does not add new days.
+
