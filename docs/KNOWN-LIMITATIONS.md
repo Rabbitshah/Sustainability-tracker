@@ -68,3 +68,17 @@ All 56 browser checks passed (see `docs/bugs.md`, "D21b final walkthrough"). New
 - HSTS is set to 1 hour only (when `DJANGO_BEHIND_HTTPS_PROXY=True`). `check --deploy` still warns about `SECURE_HSTS_INCLUDE_SUBDOMAINS` (W005) and `SECURE_HSTS_PRELOAD` (W021) on purpose: both are hard to undo and depend on the final domain.
 - The frontend image sets cache headers and the SPA fallback only. It adds no CSP or other security headers yet.
 - Base images use floating tags (`python:3.11-slim`, `node:22-alpine`, `postgres:16-alpine`, `nginx-unprivileged:1.28-alpine`). Rebuilds can pick up newer patch versions.
+
+## Free-tier hosting (D25, checked 2026-11-22)
+Backend: Render free web service `ecotracker-api` (Singapore). Database: Neon Free (Singapore, Postgres 16).
+- **The API sleeps.** Render spins a free web service down after 15 minutes without traffic. The next request takes about one minute while it spins up ([render.com/docs/free](https://render.com/docs/free)). The measured first-response time is in `docs/PLAN.md` (D25 row).
+- **750 free instance hours per workspace per month.** A running service uses them; a spun-down one does not. If they run out, Render suspends the free services until next month (same page).
+- **Outbound bandwidth and build minutes are capped.** With no payment method on the account, Render suspends free services (bandwidth) or disables new builds (build minutes) instead of charging (same page). Owner confirmed on 2026-11-22: no card on file.
+- **Rollbacks only go back 2 deploys** on a free service (same page).
+- **Neon Free:** compute scales to zero after 5 minutes idle (adds a short wait on the first query), 1 GB storage per project, 100 CU-hours per month, 6 hours of history ([neon.com/docs/introduction/plans](https://neon.com/docs/introduction/plans), summary of the page, checked 2026-11-22). Running out of CU-hours suspends compute; data is not deleted.
+- **Neon connection:** the direct (not pooled) connection string is used, because the container runs migrations at start and Neon lists migrations as a direct-connection job ([neon.com/docs/connect/connection-pooling](https://neon.com/docs/connect/connection-pooling)). SSL is required by Neon ([neon.com/docs/connect/connect-securely](https://neon.com/docs/connect/connect-securely)); `DATABASE_SSL_REQUIRE=True` and `sslmode=require`.
+- **Render's HTTP to HTTPS redirect happens at Render's edge** (301 with a non-Django body). Django's own redirect is on too (`DJANGO_BEHIND_HTTPS_PROXY=True`); HTTPS requests were not redirected, so the proxy header is being sent. This was proved by `curl`, not read from Render docs (no official page naming the header was found).
+- Auto-deploy is OFF. Deploys are manual, after checking CI is green on that commit.
+- The API issues no cookies (JWT in the JSON body), so there are no cookie flags to check at login.
+- Smoke script runs against the live URL leave throwaway accounts (`smoke_a_*`, `smoke_b_*@example.com`) in the Neon database.
+

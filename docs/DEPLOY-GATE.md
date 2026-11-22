@@ -46,3 +46,10 @@ Backend (`backend/Dockerfile.prod`, see `.env.prod.example`):
 
 Frontend: build argument `VITE_API_URL` (must end with `/api`). The build fails without it.
 Database container (compose only): `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`.
+
+## D25 live backend: final env names and rollback (2026-11-22)
+Render service `ecotracker-api` (free, Singapore, Docker, Dockerfile `backend/Dockerfile.prod`, context `backend`, branch `hardening`, auto-deploy OFF). Neon project `ecotracker` (free, Singapore, Postgres 16).
+Env names set on the service (values are only in Render): `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`, `DATABASE_SSL_REQUIRE`, `DJANGO_BEHIND_HTTPS_PROXY`, `DJANGO_DEBUG`, `CSV_IMPORT_ENABLED`. `PORT` is set by Render. `WEB_CONCURRENCY` is not set; Render chose 1.
+`CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` are still `https://placeholder.invalid` until D26 (the real frontend origin).
+**Rollback:** in the Render dashboard open the service, then Events or Deploys, and redeploy an earlier commit (free services keep the 2 most recent previous deploys: [render.com/docs/free](https://render.com/docs/free), [render.com/docs/rollbacks](https://render.com/docs/rollbacks)). Or push a revert commit to `hardening` and trigger a manual deploy. Database changes are not rolled back by this.
+No Owner row ticked on D25.
