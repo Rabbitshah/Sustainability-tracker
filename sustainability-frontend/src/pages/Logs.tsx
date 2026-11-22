@@ -7,6 +7,8 @@ import {
 } from "../services/emissions";
 import { localIsoDate } from "../services/localDate";
 import { formatKg } from "../services/format";
+import WakingNotice from "../components/ui/WakingNotice";
+import { useSlowLoading } from "../services/useSlowLoading";
 
 const todayIso = () => localIsoDate();
 
@@ -79,6 +81,10 @@ export default function Logs() {
     loadRecent();
   }, [loadCategories, loadRecent]);
 
+  const slow = useSlowLoading(
+    categoriesState === "loading" || recentState === "loading",
+  );
+
   const selected = categories.find((c) => c.key === selectedKey);
   const amount = Number(quantity);
   const preview =
@@ -142,6 +148,7 @@ export default function Logs() {
           Enter how much you did. We multiply it by the category factor to
           estimate CO2e.
         </p>
+        {slow && <WakingNotice />}
       </header>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">

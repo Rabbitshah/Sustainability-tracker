@@ -13,6 +13,8 @@ import { api } from "../services/api";
 import { localIsoDate } from "../services/localDate";
 import { describeLoadError } from "../services/errors";
 import LoadError from "../components/ui/LoadError";
+import WakingNotice from "../components/ui/WakingNotice";
+import { useSlowLoading } from "../services/useSlowLoading";
 import { formatKg, formatDecimal } from "../services/format";
 
 type AdviceResponse = {
@@ -78,6 +80,7 @@ export default function Dashboard() {
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const slow = useSlowLoading(loading);
 
   const loadDashboardData = useCallback(async () => {
     setLoading(true);
@@ -171,8 +174,9 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-8 transition-colors">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 p-8 transition-colors">
         <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-green-500" />
+        {slow && <WakingNotice />}
       </div>
     );
   }

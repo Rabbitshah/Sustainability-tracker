@@ -10,7 +10,10 @@ import {
 export const API_URL: string =
   import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api";
 
-export const api = axios.create({ baseURL: API_URL });
+// 90 s covers a cold start of the free-tier API (about a minute). A timeout is a network error, never a logout.
+const TIMEOUT_MS = 90_000;
+
+export const api = axios.create({ baseURL: API_URL, timeout: TIMEOUT_MS });
 
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
@@ -31,7 +34,11 @@ const refreshAccessToken = () => {
     refreshing = (async () => {
       const refresh = getRefreshToken();
       if (!refresh) throw new Error("No refresh token");
-      const response = await axios.post(`${API_URL}/auth/refresh/`, { refresh });
+      const response = await axios.post(
+        `${API_URL}/auth/refresh/`,
+        { refresh },
+        { timeout: TIMEOUT_MS },
+      );
       const access = response.data?.access;
       if (!access) throw new Error("Refresh response missing access token");
       saveAccessToken(access);
@@ -62,9 +69,17 @@ api.interceptors.response.use(
       original.headers.Authorization = `Bearer ${access}`;
       return api(original);
     } catch (refreshError) {
-      clearTokens();
-      if (window.location.pathname !== "/login") {
-        window.location.assign("/login");
+      // Log out only when the refresh token is really not valid (401) or missing.
+      // A timeout, network error or 5xx (server waking up) keeps the user signed in.
+      const status = axios.isAxiosError(refreshError)
+        ? refreshError.response?.status
+        : undefined;
+      const tokenRejected = !axios.isAxiosError(refreshError) || status === 401;
+      if (tokenRejected) {
+        clearTokens();
+        if (window.location.pathname !== "/login") {
+          window.location.assign("/login");
+        }
       }
       return Promise.reject(refreshError);
     }

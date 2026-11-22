@@ -12,6 +12,8 @@ import {
 import Logo from "../components/ui/Logo";
 import { api } from "../services/api";
 import { saveTokens } from "../services/auth";
+import WakingNotice from "../components/ui/WakingNotice";
+import { useSlowLoading } from "../services/useSlowLoading";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -21,6 +23,7 @@ export default function Signup() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  const slow = useSlowLoading(loading);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,6 +157,7 @@ export default function Signup() {
               {loading ? "Creating account..." : "Create Account"}
               {!loading && <ArrowRight size={16} />}
             </button>
+            {slow && <WakingNotice />}
           </form>
 
           <p className="mt-5 text-center text-sm text-zinc-500">

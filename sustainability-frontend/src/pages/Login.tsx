@@ -4,6 +4,8 @@ import Logo from "../components/ui/Logo";
 import { api } from "../services/api";
 import { saveTokens } from "../services/auth";
 import { isNetworkError } from "../services/errors";
+import WakingNotice from "../components/ui/WakingNotice";
+import { useSlowLoading } from "../services/useSlowLoading";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -11,6 +13,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const slow = useSlowLoading(loading);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,6 +118,7 @@ export default function Login() {
             >
               {loading ? "Logging in..." : "Login to Dashboard"}
             </button>
+            {slow && <WakingNotice />}
           </form>
         </div>
       </div>

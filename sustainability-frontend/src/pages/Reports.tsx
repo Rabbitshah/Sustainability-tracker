@@ -20,6 +20,8 @@ import {
 import { localIsoDate } from "../services/localDate";
 import { describeLoadError } from "../services/errors";
 import LoadError from "../components/ui/LoadError";
+import WakingNotice from "../components/ui/WakingNotice";
+import { useSlowLoading } from "../services/useSlowLoading";
 import { formatKg } from "../services/format";
 
 const COLORS = ["#22c55e", "#16a34a", "#15803d", "#86efac", "#3b82f6", "#f59e0b"];
@@ -35,6 +37,7 @@ const formatDate = (isoDate: string) =>
 export default function Reports() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const slow = useSlowLoading(loading);
   const [logs, setLogs] = useState<EmissionRecord[]>([]);
   const [categories, setCategories] = useState<CategoryInfo[]>([]);
   const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
@@ -132,8 +135,9 @@ export default function Reports() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-8">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 p-8">
         <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-green-500" />
+        {slow && <WakingNotice />}
       </div>
     );
   }
