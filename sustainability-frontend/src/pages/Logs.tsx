@@ -10,6 +10,9 @@ import { formatKg } from "../services/format";
 
 const todayIso = () => localIsoDate();
 
+// Same limit as the server (core/serializers.py MAX_VALUE).
+const MAX_QUANTITY = 1_000_000;
+
 const formatDate = (isoDate: string) =>
   new Date(`${isoDate}T00:00:00`).toLocaleDateString(undefined, {
     month: "short",
@@ -95,6 +98,8 @@ export default function Logs() {
       found.value = "Enter a quantity.";
     } else if (amount <= 0) {
       found.value = "Quantity must be greater than 0.";
+    } else if (amount > MAX_QUANTITY) {
+      found.value = "Quantity must not exceed 1,000,000.";
     }
     if (!date) found.date = "Choose a date.";
     if (Object.keys(found).length > 0 || !selected) {
@@ -163,14 +168,14 @@ export default function Logs() {
                 <legend className="mb-2 text-sm font-medium text-zinc-700">
                   Category
                 </legend>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {categories.map((c) => (
                     <button
                       type="button"
                       key={c.key}
                       onClick={() => setSelectedKey(c.key)}
                       aria-pressed={c.key === selectedKey}
-                      className={`rounded-xl border p-3 text-left transition ${
+                      className={`flex h-full flex-col gap-1 rounded-xl border p-4 text-left transition ${
                         c.key === selectedKey
                           ? "border-green-500 bg-green-50"
                           : "border-zinc-200 hover:bg-zinc-50"
@@ -180,7 +185,7 @@ export default function Logs() {
                       <p className="text-xs text-zinc-500">
                         {c.factor} kg CO2e per {c.unit}
                       </p>
-                      <p className="mt-1 text-xs break-words text-zinc-400">
+                      <p className="mt-auto pt-2 text-xs break-words text-zinc-400">
                         Source: {c.source}
                       </p>
                     </button>
