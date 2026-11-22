@@ -5,6 +5,10 @@ type Props = {
   data: { category: string; value: number }[];
 };
 
+// A tiny but non-zero share must not read as 0%.
+const formatShare = (value: number, percentage: number) =>
+  value > 0 && percentage < 1 ? "<1%" : `${Math.round(percentage)}%`;
+
 const COLORS = ["#22c55e", "#16a34a", "#166534", "#bbf7d0", "#3b82f6"];
 
 export default function CategoryDonut({ data }: Props) {
@@ -94,7 +98,7 @@ export default function CategoryDonut({ data }: Props) {
                   {item.category}
                 </span>
                 <span className="font-semibold text-zinc-900 transition-colors">
-                  {Math.round(item.percentage)}%
+                  {formatShare(item.value, item.percentage)}
                 </span>
               </li>
             ))}

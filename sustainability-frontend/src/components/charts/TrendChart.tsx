@@ -2,6 +2,7 @@ import {
   ResponsiveContainer,
   Line,
   XAxis,
+  YAxis,
   Tooltip,
   Area,
   AreaChart,
@@ -34,7 +35,7 @@ export default function TrendChart({ data, total }: Props) {
 
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data}>
+          <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#22c55e" stopOpacity={0.22} />
@@ -47,6 +48,15 @@ export default function TrendChart({ data, total }: Props) {
               fontSize={10}
               tickLine={false}
               axisLine={false}
+              interval={0} // show all 7 day labels; the default hides some when space is tight
+            />
+            <YAxis
+              stroke="var(--chart-axis)"
+              fontSize={10}
+              tickLine={false}
+              axisLine={false}
+              width={44}
+              tickFormatter={(v) => formatKg(Number(v))}
             />
             <Tooltip
               cursor={{ stroke: "#22c55e", strokeDasharray: "3 3" }}
