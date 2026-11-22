@@ -191,4 +191,7 @@ CELERY_TIMEZONE = TIME_ZONE
 # endpoint answers 503 at once instead of queueing work nobody will run.
 CSV_IMPORT_ENABLED = _env_bool("CSV_IMPORT_ENABLED", True)
 
+# The seed_demo command does nothing unless this is True (set on the demo host only).
+SEED_DEMO = _env_bool("SEED_DEMO", False)
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
