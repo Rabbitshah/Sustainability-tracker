@@ -4,13 +4,14 @@ import Logo from "../ui/Logo";
 import {
   LayoutDashboard,
   FileText,
+  BarChart3,
   LogOut,
 } from "lucide-react";
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/logs", label: "Logs", icon: FileText },
-  { to: "/reports", label: "Reports", icon: FileText },
+  { to: "/reports", label: "Reports", icon: BarChart3 },
 ];
 
 export default function Sidebar() {
