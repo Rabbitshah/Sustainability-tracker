@@ -207,25 +207,28 @@ Not fixed, noted: Signup still shows "(c) 2024 EcoTrack Sustainability. All righ
 ### Findings from D21b (not fixed)
 - **F28 (Low, cosmetic):** Reports "Category split" legend wraps tightly at 360 px ("Household waste (landfill)" on three lines, kg on its own line). Readable, not pretty.
 - **F29 (Low, docs):** the root `Commands` file still says `cd frontend` (the folder is `sustainability-frontend`, same as the Docs item above) and uses the old `docker-compose` command. Left untouched (not dead, just wrong).
-- **F30 (Info):** "Total emissions" on Dashboard tiles is 1-decimal and the donut caption is 2-decimal (25.5 vs 25.52 in the same screen). Intended, but can look like a mismatch.
+- **F30 (Info, FIXED in D24b via F36):** "Total emissions" on Dashboard tiles is 1-decimal and the donut caption is 2-decimal (25.5 vs 25.52 in the same screen). Intended, but can look like a mismatch.
 - Not tested in D21b: Safari/Firefox, a real phone, a production build, widths other than 360 and 1280, a real month rollover, Dashboard Retry at 360, signup existing-email at 1280.
 
 ## D23 CI findings (2026-11-21)
 - **F31 (fixed):** `backend/requirements.txt` did not install `packaging`. kombu 5.7.0 imports it in its redis transport but does not declare it, so a clean install failed every upload test (`ModuleNotFoundError: No module named 'packaging'`). The Docker image only had it through pip/wheel tooling. Pinned `packaging==26.3` (exists on PyPI, uploaded 2026-08-04). Found by the first CI run; D24 production containers would have hit it if the base image changed.
 
 ## Owner visual check findings (2026-11-22), fixed on D24b
-Status is updated per item as it is fixed and verified (OPEN until then).
-- F32 OPEN Signup: empty dark-green box above the form.
-- F33 OPEN Logo differs between sidebar, phone header, Landing, Signup and Login (no shared component).
-- F34 OPEN Dashboard: donut clipped at the right edge, card-in-card double borders, chart cards of unequal height.
-- F35 OPEN Brand text: "EcoTrack", "Sustainability Tracker" and "SaaS Dashboard" instead of "EcoTracker"; page title is "sustainability-frontend".
-- F36 OPEN kg values use 1 and 2 decimals (Dashboard tiles/Recent Activity/trend total 1 dp). Closes F30 when fixed.
-- F37 OPEN 7-day chart drops day labels (SUN missing) and has no y-axis.
-- F38 OPEN Logs category cards cramped and uneven at desktop width.
-- F39 OPEN Reports legend values wrap ("662.30 / kg"); phone table does not scroll inside its card.
-- F40 OPEN Oversized quantity: no client check against 1,000,000; the digit-limit server error has a generic message.
-- F41 OPEN Dashboard empty state shows two "Log activity" buttons.
-- F42 OPEN Reports and Logs use the same nav icon.
-- F43 OPEN Donut shows "0%" for a tiny non-zero share.
-- F44 OPEN Landing: headline breaks after "Reduce"; the 3+2 card grid leaves a hole.
+All items fixed and verified on 2026-11-22 (D24b); evidence per item is in the commit messages and `docs/screenshots/final/` (untracked).
+- F32 FIXED Signup: empty dark-green box above the form.
+- F33 FIXED Logo differs between sidebar, phone header, Landing, Signup and Login (no shared component).
+- F34 FIXED Dashboard: donut clipped at the right edge, card-in-card double borders, chart cards of unequal height.
+- F35 FIXED Brand text: "EcoTrack", "Sustainability Tracker" and "SaaS Dashboard" instead of "EcoTracker"; page title is "sustainability-frontend".
+- F36 FIXED kg values use 1 and 2 decimals (Dashboard tiles/Recent Activity/trend total 1 dp). Closes F30 when fixed.
+- F37 FIXED 7-day chart drops day labels (SUN missing) and has no y-axis.
+- F38 FIXED Logs category cards cramped and uneven at desktop width.
+- F39 FIXED Reports legend values wrap ("662.30 / kg"); phone table does not scroll inside its card.
+- F40 FIXED Oversized quantity: no client check against 1,000,000; the digit-limit server error has a generic message.
+- F41 FIXED Dashboard empty state shows two "Log activity" buttons.
+- F42 FIXED Reports and Logs use the same nav icon.
+- F43 FIXED Donut shows "0%" for a tiny non-zero share.
+- F44 FIXED Landing: headline breaks after "Reduce"; the 3+2 card grid leaves a hole.
 - Not a bug: the CSV category column stays as internal keys on purpose (exports can be re-imported). Noted in KNOWN-LIMITATIONS.
+- F45 FIXED (found while checking number consistency) Dashboard trend total summed rounded daily values and read 29.90 beside tiles saying 29.89; it now sums unrounded values.
+- Open, not fixed (polish): the recharts console warning "width(-1) and height(-1) of chart" on Dashboard and Reports (harmless, first render); on a 390 px phone the "CO2 Consumption Trends" title wraps to 3 lines and the total "29.89 kg" wraps; "SUN" sits tight against the chart edge on a phone; Logs category cards are 3 + 2 at desktop (last row not centered).
+- Checks that were skipped before and are now done (D24b): Login wrong password -> "Wrong email or password." and no token stored; right password -> /dashboard; duplicate-email Signup -> "A user with this email already exists." and no token; Back after logout -> lands on /login, no app data.
