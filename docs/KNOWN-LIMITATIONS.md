@@ -82,3 +82,10 @@ Backend: Render free web service `ecotracker-api` (Singapore). Database: Neon Fr
 - The API issues no cookies (JWT in the JSON body), so there are no cookie flags to check at login.
 - Smoke script runs against the live URL leave throwaway accounts (`smoke_a_*`, `smoke_b_*@example.com`) in the Neon database.
 
+## Frontend hosting and cold starts (D26a, 2026-11-22)
+- **First request after idle is slow.** Measured: API 22.8 s once on 2026-11-22 (curl, D25), and 18.1 s in the browser after 17 minutes idle. The database (Neon scales to zero after 5 minutes) was asleep too, so both numbers include its wake-up; they were not measured separately. Two samples only: treat as "up to about a minute", as Render's page says. The app shows "Server is waking up" after 5 s of loading.
+- Frontend: Render static site (global CDN, no region choice). Free static sites count against the workspace's included 5 GB bandwidth and 500 pipeline minutes per month (render.com/pricing and render.com/docs/build-pipeline, read directly 2026-11-22).
+- **SPA rewrite rule is a manual dashboard setting** (Source `/*`, Destination `/index.html`, Action Rewrite). The Render MCP tool cannot set it, and it is not stored in the repo. Without it a hard refresh on `/login` or `/dashboard` returns 404.
+- The proxy header (`X-Forwarded-Proto`) is **proven by curl, not documented by Render**: HTTPS requests are not redirected, so it is being sent. Render could change this without notice.
+- CORS: an `Origin` with a trailing slash is also accepted by the API (same host). Browsers never send one, so this is not a risk.
+- Access tokens last 60 minutes and refresh tokens 1 day. A timeout, network error or 5xx during refresh no longer logs the user out; only a rejected or missing refresh token does.

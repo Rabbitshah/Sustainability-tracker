@@ -53,3 +53,7 @@ Env names set on the service (values are only in Render): `DJANGO_SECRET_KEY`, `
 `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` are still `https://placeholder.invalid` until D26 (the real frontend origin).
 **Rollback:** in the Render dashboard open the service, then Events or Deploys, and redeploy an earlier commit (free services keep the 2 most recent previous deploys: [render.com/docs/free](https://render.com/docs/free), [render.com/docs/rollbacks](https://render.com/docs/rollbacks)). Or push a revert commit to `hardening` and trigger a manual deploy. Database changes are not rolled back by this.
 No Owner row ticked on D25.
+
+## D26a: real CORS origin (2026-11-22)
+The API (`ecotracker-api`) now has `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` set to the exact frontend origin `https://ecotracker-web.onrender.com` (https, no trailing slash, no path, no wildcard). Checked with curl: real origin gets `access-control-allow-origin`; an unlisted origin gets none. The "real CORS origin" row stays UNTICKED: it is an Owner row.
+Frontend: Render static site `ecotracker-web`; env `VITE_API_URL` (API URL ending in `/api`) and `NODE_VERSION=22.22.0`. Owner step still open: add the SPA rewrite rule `/*` to `/index.html` in the Render dashboard (see KNOWN-LIMITATIONS). Rollback: redeploy an earlier deploy from the Render dashboard (static sites keep deploy history there; limit for free services is the 2 most recent previous deploys per render.com/docs/free, read for web services).
