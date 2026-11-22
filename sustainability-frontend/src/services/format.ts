@@ -5,5 +5,5 @@ export const formatDecimal = (value: number, decimals: number): string => {
   return (Math.round(Number((value * scale).toPrecision(12))) / scale).toFixed(decimals);
 };
 
-// kg values: 2 decimals unless a headline asks for 1.
-export const formatKg = (value: number, decimals = 2): string => formatDecimal(value, decimals);
+// kg values: always 2 decimals, on every page (one rule, no exceptions).
+export const formatKg = (value: number): string => formatDecimal(value, 2);

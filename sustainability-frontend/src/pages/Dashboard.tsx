@@ -224,7 +224,7 @@ export default function Dashboard() {
                 <Cloud size={16} className="text-slate-400" />
               </div>
               <p className="mt-3 text-4xl font-bold tracking-tight text-zinc-900">
-                {formatKg(todayTotal, 1)} kg
+                {formatKg(todayTotal)} kg
                 <span className="ml-2 text-base font-medium text-slate-400">
                   CO2e
                 </span>
@@ -242,7 +242,7 @@ export default function Dashboard() {
                 <CalendarDays size={16} className="text-slate-400" />
               </div>
               <p className="mt-3 text-4xl font-bold tracking-tight text-zinc-900">
-                {formatKg(thisMonth, 1)} kg
+                {formatKg(thisMonth)} kg
                 <span className="ml-2 text-base font-medium text-slate-400">
                   CO2e
                 </span>
@@ -260,7 +260,7 @@ export default function Dashboard() {
                 <Sigma size={16} className="text-slate-400" />
               </div>
               <p className="mt-3 text-4xl font-bold tracking-tight text-zinc-900">
-                {formatKg(totalEmissions, 1)} kg
+                {formatKg(totalEmissions)} kg
                 <span className="ml-2 text-base font-medium text-slate-400">
                   CO2e
                 </span>
@@ -351,7 +351,7 @@ export default function Dashboard() {
                     </span>
                   </td>
                   <td className="px-5 py-3 text-right text-sm font-semibold text-zinc-900">
-                    {formatKg(log.co2e_impact, 1)} kg
+                    {formatKg(log.co2e_impact)} kg
                   </td>
                 </tr>
               ))}

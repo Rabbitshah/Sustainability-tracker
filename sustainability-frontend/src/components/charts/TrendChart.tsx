@@ -27,7 +27,7 @@ export default function TrendChart({ data, total }: Props) {
         </div>
         <div className="text-right">
           <p className="text-4xl font-bold text-zinc-900 transition-colors">
-            {formatKg(total, 1)} kg
+            {formatKg(total)} kg
           </p>
         </div>
       </div>
