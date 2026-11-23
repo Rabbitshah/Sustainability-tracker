@@ -173,7 +173,9 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # INTERNATIONALIZATION
 # ------------------------------------------------------------------------------
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+# The server's "day" (month totals, insight day count, demo seed) is India's. Django exports this to the
+# process, so date.today() follows it. Stored DateFields are plain dates; DateTimes stay UTC (USE_TZ).
+TIME_ZONE = 'Asia/Kolkata'
 USE_I18N = True
 USE_TZ = True
 
