@@ -1,5 +1,5 @@
 import os
-from datetime import date
+from datetime import date, timedelta
 from io import StringIO
 from unittest import mock
 
@@ -127,3 +127,35 @@ class SeedDemoTests(TestCase):
         seed()
         seed(password="Another-Demo-Pass-777")
         self.assertTrue(User.objects.get(username=DEMO_EMAIL).check_password("Another-Demo-Pass-777"))
+
+
+def fixed_today(day):
+    class FixedDate(date):
+        @classmethod
+        def today(cls):
+            return day
+    return FixedDate
+
+
+class SeedOnAwkwardDaysTests(TestCase):
+    # The 1st, a 28th, a leap-day 29th, a 31st after a 28-day February, and March 1.
+    DAYS = [date(2026, 11, 1), date(2026, 2, 28), date(2028, 2, 29), date(2026, 3, 31), date(2026, 3, 1)]
+
+    def test_last_month_has_8_logged_days_and_is_comparable(self):
+        for day in self.DAYS:
+            with self.subTest(today=day.isoformat()):
+                fake = fixed_today(day)
+                with mock.patch("core.management.commands.seed_demo.date", fake), mock.patch("core.utils.date", fake):
+                    seed()
+                    company = Company.objects.get(owner__username=DEMO_EMAIL)
+                    last_end = day.replace(day=1) - timedelta(days=1)
+                    logged = (
+                        EmissionRecord.objects.filter(
+                            company=company, date__year=last_end.year, date__month=last_end.month
+                        ).values("date").distinct().count()
+                    )
+                    self.assertGreaterEqual(logged, 8)
+                    c = month_comparison(company)
+                    self.assertEqual(c["last_month_days_logged"], logged)
+                    self.assertTrue(c["comparable"])
+                    self.assertIsNotNone(c["change_pct"])
