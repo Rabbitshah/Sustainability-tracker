@@ -47,9 +47,9 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 
 ## Testing
 - **No frontend tests.** Only `npm run build` and `npm run lint` run on the frontend.
-- Backend: 89 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
+- Backend: 101 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
 - Manual testing: **Chrome only, on the Vite dev server, at 1280 px and 360 px (DevTools device emulation).** Not tested: Safari, Firefox, a real phone, a production build behind a real host, other widths in between.
-- CI (GitHub Actions, D23) runs the backend tests (89, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is NOT in CI** because it needs Celery and Redis. Run it by hand before a release: `docker compose exec backend python scripts/smoke_api.py`.
+- CI (GitHub Actions, D23) runs the backend tests (101, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is NOT in CI** because it needs Celery and Redis. Run it by hand before a release: `docker compose exec backend python scripts/smoke_api.py`.
 - CI does not run any browser test, and there are no frontend tests. No load testing.
 
 ## Found during the D21b walkthrough

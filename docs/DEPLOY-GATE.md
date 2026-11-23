@@ -63,3 +63,5 @@ Env NAMES added on the Render dashboard by the owner (values are not in the repo
 Rollback for the demo: set `SEED_DEMO` to anything other than True (or delete it) and redeploy; the command then does nothing. The demo user and its entries stay in the database until deleted by hand.
 Smoke accounts (`smoke_a_*`, `smoke_b_*`, `smoke_ui_*` at example.com) are left in the Neon database until the owner approves a cleanup by exact username. No Owner row ticked on D26b.
 
+## D27: README and cleanup (2026-11-24)
+Smoke accounts (`smoke_a_*`, `smoke_b_*`, `smoke_ui_*`) were deleted from the Neon database by exact username after the owner approved (users 12 to 1, records 92 to 86); only `demo@example.com` (86 records) remains. Do not re-run the live smoke script without cleaning up again: it creates new throwaway accounts. `README.md` and `docs/README-EVIDENCE.md` added; no deploy, no env change, no tag. No Owner row ticked on D27.
