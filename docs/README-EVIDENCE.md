@@ -25,10 +25,10 @@ Commands marked "run" were run on 2026-11-24 unless another date is given.
 | 18 | Source links work | `curl` 200 for the CEA PDF and the gov.uk page (run) |
 | 19 | Versions: Django 5.2.19, DRF 3.18.3, SimpleJWT 5.5.1, cors-headers 4.9.0, gunicorn 26.2.0, Celery 5.6.3, redis-py 8.1.0, psycopg2-binary 2.9.13 | `backend/requirements.txt` |
 | 20 | Python 3.11, PostgreSQL 16, Redis 7, Node 22 | `backend/Dockerfile` and `Dockerfile.prod` (`python:3.11-slim`); `docker-compose.yml` (`postgres:16-alpine`, `redis:7-alpine`); `sustainability-frontend/Dockerfile` (`node:22-alpine`); `ci.yml` (`node-version: 22`, `postgres:16-alpine`) |
-| 21 | Frontend versions (React ^19.2.0, TS ~5.9.3, Vite ^7.2.4, Tailwind ^4.1.18, Router ^7.12.0, Recharts ^3.7.0, axios ^1.13.2) | `sustainability-frontend/package.json` (these are the declared ranges) |
+| 21 | Frontend versions: React 19.2.3, TypeScript 5.9.3, Vite 7.3.1, Tailwind 4.1.18, Router 7.12.0, Recharts 3.7.0, axios 1.13.2 (exact) | `sustainability-frontend/package-lock.json` `packages["node_modules/<name>"].version` (read 2026-11-24, file not modified); `package.json` declares ranges |
 | 22 | Hosting: Render free web service + static site, Neon Free, Singapore | `docs/DEPLOY-GATE.md` line "Render service `ecotracker-api` (free, Singapore, ...) Neon project `ecotracker` (free, Singapore, Postgres 16)"; plan fields read back in D25/D26a |
 | 23 | Run locally steps | Run in a fresh `git clone --branch hardening` in a temp directory: `cp .env.example`, key set, `docker compose up -d --build`; `curl /api/health/` returned `{"status": "ok"}` 200; `npm ci`, `npm run lint`, `npm run build` ("built in 1.34s"), `npm run dev` served 200 on :5173. Not done: a manual browser session against the local stack (the smoke script covered the API) |
-| 24 | 101 backend tests, all pass | `docker compose exec backend python manage.py test`: "Ran 101 tests ... OK" in the main checkout and again in the fresh clone (run) |
+| 24 | 105 backend tests, all pass | `docker compose exec backend python manage.py test`: "Ran 105 tests ... OK" in the main checkout on 2026-11-24 after D28a (101 earlier that day, also in a fresh clone) |
 | 25 | Smoke 37/37 locally | `docker compose exec backend python scripts/smoke_api.py` in the fresh clone: "37/37 checks passed, 0 failed" (run) |
 | 26 | Smoke 33/33 on the live API (2026-11-23) | D26b run with `SMOKE_NO_WORKER=1`; recorded in `docs/PLAN.md` D26b row. Not re-run on 2026-11-24, to avoid new throwaway accounts in the demo database |
 | 27 | Smoke is not in CI; CI has three jobs (backend, frontend, prod-images) on push and PR | `.github/workflows/ci.yml` |
@@ -39,7 +39,7 @@ Commands marked "run" were run on 2026-11-24 unless another date is given.
 | 32 | Manual deploys, CI green on the exact commit first | `docs/DEPLOY-GATE.md`; auto-deploy OFF noted in D25 |
 | 33 | "Server is waking up" after 5 s | `sustainability-frontend/src/services/useSlowLoading.ts`, `components/ui/WakingNotice.tsx` |
 | 34 | Env var names in `.env.prod.example`, values only in dashboards | `.env.prod.example`; `docs/DEPLOY-GATE.md` D26b |
-| 35 | Top-5 limitations (localStorage tokens, no reset, no throttling; no import UI; no frontend tests; Chrome only; UTC day counts) | `docs/KNOWN-LIMITATIONS.md` "Security", "Features that are missing", "Testing", "Dates and time zones" |
+| 35 | Top-5 limitations (localStorage tokens, no reset, no throttling; no import UI; no frontend tests; Chrome only; server day is Asia/Kolkata, browser date for Today and trend) | `docs/KNOWN-LIMITATIONS.md` "Security", "Features that are missing", "Testing", "Dates and time zones"; `backend/backend/settings.py` `TIME_ZONE`; `Dashboard.tsx` (`new Date()`); `backend/core/tests/test_server_day.py` |
 
 ## Not claimed (could not be proved)
 - Any performance figure other than the single 29.3 s cold-start sample.

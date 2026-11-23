@@ -24,10 +24,12 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 - The CEA guide (page 10) calls the FY 2023-24 captive-power estimate provisional; the 0.727 value itself is not labelled provisional. Newer CEA releases may exist; check when updating.
 
 ## Dates and time zones
-- The server uses **UTC**. The server accepts a date up to UTC today + 1 day (so users east of UTC can log "today").
-- The Dashboard and the insight count days using the **UTC day**. For a few hours around midnight (for example India, UTC+5:30), the day count and "yesterday" can be off by one from the user's local date.
+- **The server's day is India time (Asia/Kolkata, UTC+5:30)** since D28a (2026-11-24): `TIME_ZONE` in settings. It decides "this month", the month comparison, the insight day count and the demo seed. Boundary tests: `backend/core/tests/test_server_day.py` (18:29 and 18:30 UTC, and 2026-11-30 18:30 UTC = 1 Dec IST). Stored dates did not change (plain dates, no migration).
+- The server still accepts a date up to UTC today + 1 day. India's day is never ahead of that, so logging "today" in India works.
+- **The Dashboard "Today" tile and the 7-day trend use the viewer's browser date, not the server's.** A viewer in another time zone can see a different "today" than the server's month figures; around a month end the two can disagree for a few hours.
+- Records already saved keep the dates they were saved with.
 - The form uses the browser's local date for the default and the max.
-- No real month rollover test was run (a real change from one month to the next). Month comparison logic is covered by unit tests with fixed dates only.
+- No real month rollover test was run (a real change from one month to the next). Month comparison logic is covered by unit tests with fixed times only.
 
 ## Security
 - **Login tokens (access and refresh) are stored in `localStorage`.** Any script injected into the page (XSS) could read them. httpOnly cookies would be safer; not built.
@@ -47,9 +49,9 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 
 ## Testing
 - **No frontend tests.** Only `npm run build` and `npm run lint` run on the frontend.
-- Backend: 101 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
+- Backend: 105 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
 - Manual testing: **Chrome only, on the Vite dev server, at 1280 px and 360 px (DevTools device emulation).** Not tested: Safari, Firefox, a real phone, a production build behind a real host, other widths in between.
-- CI (GitHub Actions, D23) runs the backend tests (101, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is NOT in CI** because it needs Celery and Redis. Run it by hand before a release: `docker compose exec backend python scripts/smoke_api.py`.
+- CI (GitHub Actions, D23) runs the backend tests (105, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is NOT in CI** because it needs Celery and Redis. Run it by hand before a release: `docker compose exec backend python scripts/smoke_api.py`.
 - CI does not run any browser test, and there are no frontend tests. No load testing.
 
 ## Found during the D21b walkthrough
@@ -95,5 +97,11 @@ Backend: Render free web service `ecotracker-api` (Singapore). Database: Neon Fr
 - `demo@example.com` is rebuilt at EVERY container start by `seed_demo` (only when `SEED_DEMO=True`): the demo user's entries are deleted and recreated. On the free plan a container starts on every deploy AND every wake-up after 15 minutes idle (checked in the log on 2026-11-23: a plain wake-up printed "refreshed with 86 entries"). **Visitor edits to the demo account are lost** at the next wake-up or deploy. Other accounts are never touched.
 - The demo password is **public by design**: it is shown on the Login page. It is set as `DEMO_PASSWORD` on the API and `VITE_DEMO_PASSWORD` on the static site (build time), and is not in git. Anyone can log in as the demo user, so never put real data in it.
 - **If the seed fails, the API still starts** (a failed seed must not take the whole API down). The failure is printed in the Render log as a Python error followed by `seed_demo failed, starting anyway`. In that case the demo login is missing or stale until the next successful start. Check the log after each deploy.
-- The seeded dates are relative to the day the container starts; an instance that runs for days does not add new days.
+- The seeded dates are relative to the day (India time) the container starts; an instance that runs for days does not add new days.
 
+## Cosmetic (not fixed, from `docs/bugs.md`)
+- On a 390 px phone the Dashboard "CO2 Consumption Trends" title wraps to 3 lines and its total wraps.
+- The "SUN" label sits tight against the chart edge on a phone.
+- Logs category cards are laid out 3 + 2 on desktop (last row not centred).
+- Reports "Category split" legend wraps tightly at 360 px (F28; same item as above under D21b).
+- A real value below 0.005 kg shows as "<0.01 kg" (a fixed rule in `formatKg`); the exact value is stored and exported in the CSV.

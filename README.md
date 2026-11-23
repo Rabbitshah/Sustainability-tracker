@@ -66,14 +66,14 @@ Caveats:
 
 ## Tech stack
 
-Versions are read from the repo files.
+Versions are read from the repo files. Frontend versions are the exact installed ones from `sustainability-frontend/package-lock.json`; `package.json` declares ranges (for example `^19.2.0` for React).
 
 | Part | Technology |
 |---|---|
 | Backend | Python 3.11, Django 5.2.19, Django REST Framework 3.18.3, SimpleJWT 5.5.1, django-cors-headers 4.9.0, gunicorn 26.2.0 |
 | Async import (dev only) | Celery 5.6.3, Redis 7 (server image), redis-py 8.1.0 |
 | Database | PostgreSQL 16 (psycopg2-binary 2.9.13; Neon in the demo) |
-| Frontend | React ^19.2.0, TypeScript ~5.9.3, Vite ^7.2.4, Tailwind CSS ^4.1.18, React Router ^7.12.0, Recharts ^3.7.0, axios ^1.13.2 (Node 22) |
+| Frontend | React 19.2.3, TypeScript 5.9.3, Vite 7.3.1, Tailwind CSS 4.1.18, React Router 7.12.0, Recharts 3.7.0, axios 1.13.2 (Node 22) |
 | Hosting | Render (free web service + free static site), Neon Free |
 | CI | GitHub Actions |
 
@@ -103,12 +103,12 @@ The example `.env` files contain no secrets. Never commit a real `.env`.
 ## Tests and CI
 
 ```bash
-docker compose exec backend python manage.py test            # 101 tests, all pass
+docker compose exec backend python manage.py test            # 105 tests, all pass
 docker compose exec backend python scripts/smoke_api.py      # 37 checks against the running API
 cd sustainability-frontend && npm run lint && npm run build  # no frontend unit tests
 ```
 
-- **101 backend tests** (run on 2026-11-24, on PostgreSQL 16). They include fixed-date tests for the month comparison and for the demo seed on the 1st, 28th, 29th (leap year), 31st and March 1.
+- **105 backend tests** (run on 2026-11-24, on PostgreSQL 16). They include fixed-date tests for the month comparison and for the demo seed on the 1st, 28th, 29th (leap year), 31st and March 1.
 - **API smoke script:** 37/37 checks locally with the worker; 33/33 against the live API with `SMOKE_NO_WORKER=1` (run 2026-11-23). The smoke script is not part of CI.
 - **GitHub Actions** (`.github/workflows/ci.yml`) runs three jobs on push and pull request: backend (migration check + tests on PostgreSQL 16), frontend (lint + build) and prod-images (both production Docker images build).
 - There are no frontend tests and no automated browser tests.
@@ -130,4 +130,4 @@ Full list: [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md). The top five:
 2. The free-plan API sleeps (first load about 30 s) and the demo account is rebuilt at every wake-up, so visitor edits are lost.
 3. Login tokens are kept in `localStorage`; there is no password reset and no login rate limiting.
 4. CSV import has no UI and is switched off in the live demo (no Celery worker or Redis there).
-5. No frontend tests; manual checks were done in Chrome only. Day counts use the server's UTC date, so around midnight in India the "today" figures can be off by one day.
+5. No frontend tests; manual checks were done in Chrome only. The server's day (month totals, month comparison, insight, demo seed) is India time (Asia/Kolkata), while the Dashboard "Today" tile and 7-day trend use the viewer's browser date, so a viewer in another time zone can see a different day.
