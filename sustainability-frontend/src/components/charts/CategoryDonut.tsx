@@ -45,7 +45,7 @@ export default function CategoryDonut({ data }: Props) {
               </p>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 200 }}>
             <PieChart>
               <Pie
                 data={withPercentages}

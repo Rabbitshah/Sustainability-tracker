@@ -6,4 +6,8 @@ export const formatDecimal = (value: number, decimals: number): string => {
 };
 
 // kg values: always 2 decimals, on every page (one rule, no exceptions).
-export const formatKg = (value: number): string => formatDecimal(value, 2);
+// A real value that would round to 0.00 reads "<0.01" (callers add " kg"); an exact 0 stays "0.00".
+export const formatKg = (value: number): string => {
+  const text = formatDecimal(value, 2);
+  return value > 0 && text === "0.00" ? "<0.01" : text;
+};

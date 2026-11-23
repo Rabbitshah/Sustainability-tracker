@@ -22,7 +22,7 @@ import { describeLoadError } from "../services/errors";
 import LoadError from "../components/ui/LoadError";
 import WakingNotice from "../components/ui/WakingNotice";
 import { useSlowLoading } from "../services/useSlowLoading";
-import { formatKg } from "../services/format";
+import { formatDecimal, formatKg } from "../services/format";
 
 const COLORS = ["#22c55e", "#16a34a", "#15803d", "#86efac", "#3b82f6", "#f59e0b"];
 const PREVIEW_ROWS = 10;
@@ -114,7 +114,7 @@ export default function Reports() {
     });
     return Array.from(byMonth.entries())
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([label, value]) => ({ label, value: Number(formatKg(value)) }));
+      .map(([label, value]) => ({ label, value: Number(formatDecimal(value, 2)) }));
   }, [filteredLogs]);
 
   // CSV uses the same columns the CSV importer accepts (date, category key, value, unit) plus co2e_kg.
@@ -255,7 +255,7 @@ export default function Reports() {
                     Emissions by month
                   </p>
                   <div className="h-48 rounded-xl bg-zinc-50 p-3">
-                    <ResponsiveContainer width="100%" height="100%">
+                    <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 200 }}>
                       <BarChart data={monthly}>
                         <XAxis dataKey="label" fontSize={10} tickLine={false} axisLine={false} />
                         <Tooltip
@@ -276,7 +276,7 @@ export default function Reports() {
                   </p>
                   <div className="grid grid-cols-1 items-center gap-3 rounded-xl bg-zinc-50 p-3 sm:grid-cols-[120px_1fr]">
                     <div className="h-28">
-                      <ResponsiveContainer width="100%" height="100%">
+                      <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 200 }}>
                         <PieChart>
                           <Pie
                             data={split}
