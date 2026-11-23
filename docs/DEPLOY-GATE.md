@@ -65,3 +65,9 @@ Smoke accounts (`smoke_a_*`, `smoke_b_*`, `smoke_ui_*` at example.com) are left 
 
 ## D27: README and cleanup (2026-11-24)
 Smoke accounts (`smoke_a_*`, `smoke_b_*`, `smoke_ui_*`) were deleted from the Neon database by exact username after the owner approved (users 12 to 1, records 92 to 86); only `demo@example.com` (86 records) remains. Do not re-run the live smoke script without cleaning up again: it creates new throwaway accounts. `README.md` and `docs/README-EVIDENCE.md` added; no deploy, no env change, no tag. No Owner row ticked on D27.
+
+## D28a: server day and redeploy (2026-11-24)
+Deployed commit `ae95654` (CI run 45261308454 green on that exact commit) to `ecotracker-api` (deploy dep-dc2a8l2jnfac73f8dr60) and then `ecotracker-web` (dep-dc2a9iafngtc73asa8n0), both manual. No env var was set or changed. The API's day is now Asia/Kolkata (`TIME_ZONE` in settings); stored dates are untouched. The demo seed on the live API now writes 96 entries (the IST day is included).
+**CEA check (report only, no factor changed):** the official page https://cea.nic.in/cdm-co2-baseline-view?mappingId=234&lang=en lists User Guide Version 22.0 (August 2026) and Version 21.0 (November 2025), newer than the Version 20.0 (December 2024) used in `docs/FACTOR-CHECK.md`. In v22.0 Appendix C Table B (incl. imports) the FY 2023-24 weighted average is still 0.727 (Table A, excl. imports, 0.729), so the app's value is unchanged for that year. Newer years are published: FY 2024-25 = 0.710 and FY 2025-26 = 0.675 (Table B), both marked with an asterisk about BM/CM and RE generation. The app uses FY 2023-24, so it is two fiscal years behind the latest published year. Owner decision needed: keep FY 2023-24 or update (a factor change needs its own check against the Excel database and a docs update).
+No Owner row ticked on D28a.
+
