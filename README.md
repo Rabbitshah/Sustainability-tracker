@@ -23,6 +23,8 @@ Phone width (390 px):
 
 ![Dashboard at 390 px](docs/img/dashboard-390.png)
 
+*Screenshots taken 2026-11-24. The demo data is re-seeded at each wake-up, so live numbers differ.*
+
 ## Features
 
 - Sign up and log in (JWT). Each user sees only their own records (isolation tests in `backend/core/tests/test_isolation.py`).

@@ -11,7 +11,7 @@ Commands marked "run" were run on 2026-11-24 unless another date is given.
 | 4 | Demo account is public and rebuilt at every wake-up | `backend/core/management/commands/seed_demo.py`; `backend/Dockerfile.prod` CMD; `docs/KNOWN-LIMITATIONS.md` "Demo account (D26b)"; log line "refreshed with 86 entries" on a plain wake-up (2026-11-23) |
 | 5 | Screenshots are from the live site as the demo account; Login password masked | Taken in Chrome against ecotracker-web.onrender.com; each image viewed before adding; the masking was done in the page before capture (DOM text replaced). I do not know the password, so I could not search the files for it by value; the five images were each viewed and show no password |
 | 6 | Sign up and log in with JWT | `backend/backend/urls.py` (`accounts/register/`, `accounts/login/`); SimpleJWT in `backend/requirements.txt` |
-| 7 | Users see only their own records | `backend/core/tests/test_isolation.py`, `test_files_isolation.py` (part of the 101 passing tests) |
+| 7 | Users see only their own records | `backend/core/tests/test_isolation.py`, `test_files_isolation.py` (part of the 105 passing tests) |
 | 8 | Five categories; form shows factor, source and a live estimate; server calculates and stores the value | `backend/core/conversions.py` `CATEGORIES`, `calculate_co2e`; `sustainability-frontend/src/pages/Logs.tsx` (`preview`, factor and source text); `docs/img/logs.png` |
 | 9 | Dashboard: today, month, all-time, 7-day trend, category split, month comparison | `sustainability-frontend/src/pages/Dashboard.tsx` (`/kpis/total/`, `/kpis/category/`, `/kpis/comparison/`); `docs/img/dashboard.png` |
 | 10 | Insight is rule-based arithmetic, shown only with at least 7 logged days last month | `backend/core/utils.py` (`MIN_DAYS_FOR_COMPARISON = 7`, `month_comparison`, `generate_emission_insight`); label "Rule-based insight" in `Dashboard.tsx`; `docs/KNOWN-LIMITATIONS.md` |
@@ -40,6 +40,7 @@ Commands marked "run" were run on 2026-11-24 unless another date is given.
 | 33 | "Server is waking up" after 5 s | `sustainability-frontend/src/services/useSlowLoading.ts`, `components/ui/WakingNotice.tsx` |
 | 34 | Env var names in `.env.prod.example`, values only in dashboards | `.env.prod.example`; `docs/DEPLOY-GATE.md` D26b |
 | 35 | Top-5 limitations (localStorage tokens, no reset, no throttling; no import UI; no frontend tests; Chrome only; server day is Asia/Kolkata, browser date for Today and trend) | `docs/KNOWN-LIMITATIONS.md` "Security", "Features that are missing", "Testing", "Dates and time zones"; `backend/backend/settings.py` `TIME_ZONE`; `Dashboard.tsx` (`new Date()`); `backend/core/tests/test_server_day.py` |
+| 36 | Screenshots taken 2026-11-24; demo data re-seeded at each wake-up so live numbers differ | `docs/img/*` retaken from the live site on 2026-11-24 after the D28a deploy (Dashboard and Logs/Reports show 96 entries, 600.55 kg); seed behaviour: row 4 |
 
 ## Not claimed (could not be proved)
 - Any performance figure other than the single 29.3 s cold-start sample.

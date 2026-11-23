@@ -11,6 +11,7 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 - **Factors count direct emissions only** (fuel combustion, grid CO2, direct vehicle emissions). Upstream well-to-tank emissions are excluded (for example 0.04399 kg CO2e/km for an average car in the UK 2026 set).
 - Food is not tracked. There is no honest single factor for "1 kg of food".
 - Factors are fixed in code. Changing a factor does not recompute old records (each record stores the CO2e it had when it was saved).
+- **Newer CEA years exist; planned for v1.1, not in v1.0 (owner decision 2026-11-24: keep FY 2023-24, 0.727).** CEA User Guide Version 22.0 (August 2026) lists Table B (including imports) weighted averages of **0.710 for FY 2024-25** and **0.675 for FY 2025-26** (Appendix C, PDF page 33, printed page 28), as read from the PDF text. These two numbers were NOT cross-checked against the Excel database. The FY 2023-24 value is still 0.727 in v22.0.
 - The CEA link shown on the Logs page opens the CEA "User Guide" PDF (Version 20.0, December 2024). The 0.727 value is inside it (see below).
 
 ### Source notes for factor 0.727 (F27, checked 2026-11-21)
