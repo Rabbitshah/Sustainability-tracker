@@ -57,3 +57,9 @@ No Owner row ticked on D25.
 ## D26a: real CORS origin (2026-11-22)
 The API (`ecotracker-api`) now has `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS` set to the exact frontend origin `https://ecotracker-web.onrender.com` (https, no trailing slash, no path, no wildcard). Checked with curl: real origin gets `access-control-allow-origin`; an unlisted origin gets none. The "real CORS origin" row stays UNTICKED: it is an Owner row.
 Frontend: Render static site `ecotracker-web`; env `VITE_API_URL` (API URL ending in `/api`) and `NODE_VERSION=22.22.0`. Owner step still open: add the SPA rewrite rule `/*` to `/index.html` in the Render dashboard (see KNOWN-LIMITATIONS). Rollback: redeploy an earlier deploy from the Render dashboard (static sites keep deploy history there; limit for free services is the 2 most recent previous deploys per render.com/docs/free, read for web services).
+
+## D26b: demo account and env names (2026-11-23)
+Env NAMES added on the Render dashboard by the owner (values are not in the repo or in chat): API service `ecotracker-api`: `SEED_DEMO` (True) and `DEMO_PASSWORD`. Static site `ecotracker-web`: `VITE_DEMO_PASSWORD` (build time, same value as `DEMO_PASSWORD`; the demo password is public by design and shown on the Login page). Names are inferred from behaviour (the Render tools cannot list env vars): the API log shows the seed ran, and the new static bundle contains the demo box. The SPA rewrite `/*` to `/index.html` is set (checked with curl).
+Rollback for the demo: set `SEED_DEMO` to anything other than True (or delete it) and redeploy; the command then does nothing. The demo user and its entries stay in the database until deleted by hand.
+Smoke accounts (`smoke_a_*`, `smoke_b_*`, `smoke_ui_*` at example.com) are left in the Neon database until the owner approves a cleanup by exact username. No Owner row ticked on D26b.
+
