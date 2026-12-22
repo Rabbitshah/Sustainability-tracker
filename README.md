@@ -105,12 +105,12 @@ The example `.env` files contain no secrets. Never commit a real `.env`.
 ## Tests and CI
 
 ```bash
-docker compose exec backend python manage.py test            # 105 tests, all pass
+docker compose exec backend python manage.py test            # 113 tests, all pass
 docker compose exec backend python scripts/smoke_api.py      # 37 checks against the running API
 cd sustainability-frontend && npm run lint && npm run build  # no frontend unit tests
 ```
 
-- **105 backend tests** (run on 2026-11-24, on PostgreSQL 16). They include fixed-date tests for the month comparison and for the demo seed on the 1st, 28th, 29th (leap year), 31st and March 1.
+- **113 backend tests** (run on 2026-12-22 in a throwaway container using the SQLite fallback; CI runs them on PostgreSQL 16). They include fixed-date tests for the month comparison and for the demo seed on the 1st, 28th, 29th (leap year), 31st and March 1.
 - **API smoke script:** 37/37 checks locally with the worker; 33/33 against the live API with `SMOKE_NO_WORKER=1` (run 2026-11-23). The smoke script is set up to run in CI with `SMOKE_NO_WORKER=1` (33 checks, no worker); it has not run there yet.
 - **GitHub Actions** (`.github/workflows/ci.yml`) runs three jobs on push and pull request: backend (migration check + tests on PostgreSQL 16), frontend (lint + build) and prod-images (both production Docker images build).
 - There are no frontend tests and no automated browser tests.
