@@ -7,7 +7,7 @@ A small personal carbon tracker. You log everyday activity (electricity, petrol,
 - App: <https://ecotracker-web.onrender.com>
 - API health check: <https://ecotracker-api-rxxu.onrender.com/api/health/>
 
-**The first load can take about 30 s on the free plan** (the server sleeps after 15 minutes without traffic). Use the **demo box on the Login page** and press "Fill in the demo account". The demo account is public and is rebuilt every time the server wakes up, so changes you make there do not last. Do not enter real data.
+**The server sleeps after 15 minutes without traffic** (first load after idle took 18 to 29 s in 3 samples; Render says up to about a minute). Use the **demo box on the Login page** and press "Fill in the demo account". The demo account is public and is rebuilt every time the server wakes up, so changes you make there do not last. Do not enter real data.
 
 ## Screenshots
 
@@ -121,7 +121,6 @@ cd sustainability-frontend && npm run lint && npm run build  # no frontend unit 
 - **Database:** Neon Free (PostgreSQL 16, Singapore), direct connection with SSL.
 - **Frontend:** Render static site. A `/*` to `/index.html` rewrite rule is a dashboard setting (it is not stored in the repo).
 - **Deploys are manual.** Auto-deploy is off; a deploy happens only after CI is green on that exact commit.
-- **Cold start:** the first request after the server slept took **29.3 s**. That is **one sample**, not an average. The app shows "Server is waking up" after 5 s.
 - Environment variable names are listed in `.env.prod.example`; values are set in the hosting dashboards. Steps and rollback notes are in [docs/DEPLOY-GATE.md](docs/DEPLOY-GATE.md).
 
 ## Known limitations
@@ -129,7 +128,7 @@ cd sustainability-frontend && npm run lint && npm run build  # no frontend unit 
 Full list: [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md). The top five:
 
 1. Four of five factors are UK values in an India app; electricity is CO2 only; direct emissions only.
-2. The free-plan API sleeps (first load about 30 s) and the demo account is rebuilt at every wake-up, so visitor edits are lost.
+2. The free-plan API sleeps and the demo account is rebuilt at every wake-up, so visitor edits are lost.
 3. Login tokens are kept in `localStorage`; there is no password reset and no login rate limiting.
 4. CSV import has no UI and is switched off in the live demo (no Celery worker or Redis there).
 5. No frontend tests; manual checks were done in Chrome only. The server's day (month totals, month comparison, insight, demo seed) is India time (Asia/Kolkata), while the Dashboard "Today" tile and 7-day trend use the viewer's browser date, so a viewer in another time zone can see a different day.
