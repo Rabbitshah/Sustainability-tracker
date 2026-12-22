@@ -35,7 +35,7 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 ## Security
 - **Login tokens (access and refresh) are stored in `localStorage`.** Any script injected into the page (XSS) could read them. httpOnly cookies would be safer; not built.
 - **No password reset.** The fake forgot-password page and endpoint were deleted. A user who forgets a password cannot recover the account.
-- **Login, token refresh and register are rate limited** (10 per minute each by default; `THROTTLE_LOGIN`, `THROTTLE_REFRESH`, `THROTTLE_REGISTER`). Both login routes share one counter. **Counters live in each server process** (Django's local-memory cache), so 2 gunicorn workers count separately and a restart resets them. **The number of proxies in front of the API is unverified:** `THROTTLE_NUM_PROXIES` is unset by default, so DRF trusts the whole `X-Forwarded-For` header and a caller who sends a fake header can dodge the limit until the owner checks Render and sets it. Other endpoints are not throttled.
+- **Login, token refresh and register are rate limited** (10 per minute each by default; `THROTTLE_LOGIN`, `THROTTLE_REFRESH`, `THROTTLE_REGISTER`). Both login routes share one counter. **Counters live in each server process** (Django's local-memory cache), so 2 gunicorn workers count separately and a restart resets them. **The number of proxies in front of the API is unverified:** `THROTTLE_NUM_PROXIES` is unset by default, so DRF trusts the whole `X-Forwarded-For` header and a caller who sends a fake header can dodge the limit until the owner checks Render and sets it. With `THROTTLE_NUM_PROXIES` unset, a caller can also send a victim's IP in `X-Forwarded-For` and use up that IP's limit (proven where clients reach the API directly; on Render it depends on how Render handles the header, not checked). Limits count all attempts, not only failed ones. Users behind a shared IP share one limit. Other endpoints are not throttled.
 - Registration says when an email already exists (S7), so it reveals which emails are registered.
 
 ## Features that are missing or limited
@@ -50,9 +50,9 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 
 ## Testing
 - **No frontend tests.** Only `npm run build` and `npm run lint` run on the frontend.
-- Backend: 105 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
+- Backend: 113 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
 - Manual testing: **Chrome only, on the Vite dev server, at 1280 px and 360 px (DevTools device emulation).** Not tested: Safari, Firefox, a real phone, a production build behind a real host, other widths in between.
-- CI (GitHub Actions, D23) runs the backend tests (105, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is set up to run in CI** with `SMOKE_NO_WORKER=1` (33 checks, no Celery or Redis; `backend/scripts/ci_smoke.sh`). It has not run in CI yet. The 4 upload checks that need the worker still run only by hand: `docker compose exec backend python scripts/smoke_api.py`.
+- CI (GitHub Actions, D23) runs the backend tests (113, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is set up to run in CI** with `SMOKE_NO_WORKER=1` (33 checks, no Celery or Redis; `backend/scripts/ci_smoke.sh`). It has not run in CI yet. The 4 upload checks that need the worker still run only by hand: `docker compose exec backend python scripts/smoke_api.py`.
 - CI does not run any browser test, and there are no frontend tests. No load testing.
 
 ## Found during the D21b walkthrough
@@ -65,7 +65,7 @@ All 56 browser checks passed (see `docs/bugs.md`, "D21b final walkthrough"). New
 
 ## Demo deployment (D24)
 - **The demo has no import worker.** The production stack is web (gunicorn) + PostgreSQL + the static frontend. There is no Redis and no Celery worker, so `CSV_IMPORT_ENABLED=False` and `POST /api/files/` answers `503 {"detail": "CSV import is not available in this deployment."}` at once. Everything the frontend uses (auth, emissions, categories, kpis, health) works without Redis; verified by the smoke script (33/33) and a browser run against the production stack.
-- If the import is enabled but the broker (Redis) is down, `POST /api/files/` answers `503 {"detail": "CSV import is temporarily unavailable. Please try again later."}`, and the new upload row and its stored file are deleted (D-009), so nothing stays pending. Covered by the `broker_down` tests. There are no retries. A broker that is reachable but hangs is not covered. Only the dev stack (with Redis and the worker) is meant to run the import.
+- If the import is enabled but the broker (Redis) is down, `POST /api/files/` answers `503 {"detail": "CSV import is temporarily unavailable. Please try again later."}`, and the new upload row and its stored file are deleted (D-009), so nothing stays pending. Simulated (mocked `.delay`) in the `broker_down` tests. There are no retries. A broker that is reachable but hangs is not covered. Only the dev stack (with Redis and the worker) is meant to run the import.
 - The production API is **JSON only**: the Django admin and the browsable API login were removed (the admin had no registered models). No static files are served by Django, so WhiteNoise is not used.
 - Migrations run when the web container starts (`migrate --noinput` before gunicorn). This is safe with ONE web instance. With several instances starting at once, run `migrate` as a separate release step instead.
 - HSTS is set to 1 hour only (when `DJANGO_BEHIND_HTTPS_PROXY=True`). `check --deploy` still warns about `SECURE_HSTS_INCLUDE_SUBDOMAINS` (W005) and `SECURE_HSTS_PRELOAD` (W021) on purpose: both are hard to undo and depend on the final domain.

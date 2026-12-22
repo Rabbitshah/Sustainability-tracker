@@ -30,7 +30,7 @@ Re-run the script after every fix. Goal: 39/39.
 | I1 | Med | `ssl_require=True` forces SSL for any `DATABASE_URL`. Breaks local Postgres. | D6 |
 | I2 | Med | Docker runs `runserver` with code mounted as a volume. No Postgres, no healthchecks. | D6/D23 |
 | I3 | Low | Dependencies unpinned except Django. Builds are not reproducible. | D6 |
-| I4 | Low | No default permission class, no pagination, no throttling in DRF settings. | D8 (permission part FIXED; pagination and throttling still open, not planned) |
+| I4 | Low | No default permission class, no pagination, no throttling in DRF settings. | D8 (permission part FIXED); throttling on login, refresh and register FIXED in v1.1 (t3); pagination still open, not planned |
 
 ## Frontend
 | ID | Sev | Problem | Fix |

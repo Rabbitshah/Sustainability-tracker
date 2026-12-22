@@ -112,7 +112,7 @@ cd sustainability-frontend && npm run lint && npm run build  # no frontend unit 
 
 - **113 backend tests** (run on 2026-12-22 in a throwaway container using the SQLite fallback; CI runs them on PostgreSQL 16). They include fixed-date tests for the month comparison and for the demo seed on the 1st, 28th, 29th (leap year), 31st and March 1.
 - **API smoke script:** 37/37 checks locally with the worker; 33/33 against the live API with `SMOKE_NO_WORKER=1` (run 2026-11-23). The smoke script is set up to run in CI with `SMOKE_NO_WORKER=1` (33 checks, no worker); it has not run there yet.
-- **GitHub Actions** (`.github/workflows/ci.yml`) runs three jobs on push and pull request: backend (migration check + tests on PostgreSQL 16), frontend (lint + build) and prod-images (both production Docker images build).
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs three jobs on push and pull request: backend (migration check + tests on PostgreSQL 16 + API smoke without a worker), frontend (lint + build) and prod-images (both production Docker images build).
 - There are no frontend tests and no automated browser tests.
 
 ## Deployment
@@ -129,6 +129,6 @@ Full list: [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md). The top five:
 
 1. Four of five factors are UK values in an India app; electricity is CO2 only; direct emissions only.
 2. The free-plan API sleeps and the demo account is rebuilt at every wake-up, so visitor edits are lost.
-3. Login tokens are kept in `localStorage`; there is no password reset and no login rate limiting.
+3. Login tokens are kept in `localStorage`; there is no password reset. Login, refresh and register are rate limited per IP (10/min, per server process); the limit can be bypassed with a fake X-Forwarded-For header until THROTTLE_NUM_PROXIES is set.
 4. CSV import has no UI and is switched off in the live demo (no Celery worker or Redis there).
 5. No frontend tests; manual checks were done in Chrome only. The server's day (month totals, month comparison, insight, demo seed) is India time (Asia/Kolkata), while the Dashboard "Today" tile and 7-day trend use the viewer's browser date, so a viewer in another time zone can see a different day.
