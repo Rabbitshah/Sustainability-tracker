@@ -111,7 +111,7 @@ cd sustainability-frontend && npm run lint && npm run build  # no frontend unit 
 ```
 
 - **105 backend tests** (run on 2026-11-24, on PostgreSQL 16). They include fixed-date tests for the month comparison and for the demo seed on the 1st, 28th, 29th (leap year), 31st and March 1.
-- **API smoke script:** 37/37 checks locally with the worker; 33/33 against the live API with `SMOKE_NO_WORKER=1` (run 2026-11-23). The smoke script is not part of CI.
+- **API smoke script:** 37/37 checks locally with the worker; 33/33 against the live API with `SMOKE_NO_WORKER=1` (run 2026-11-23). The smoke script is set up to run in CI with `SMOKE_NO_WORKER=1` (33 checks, no worker); it has not run there yet.
 - **GitHub Actions** (`.github/workflows/ci.yml`) runs three jobs on push and pull request: backend (migration check + tests on PostgreSQL 16), frontend (lint + build) and prod-images (both production Docker images build).
 - There are no frontend tests and no automated browser tests.
 
