@@ -1,4 +1,5 @@
 from django.conf import settings
+from kombu.exceptions import OperationalError
 from rest_framework import viewsets
 from rest_framework.exceptions import APIException
 from rest_framework.permissions import AllowAny
@@ -126,6 +127,12 @@ class ImportDisabled(APIException):
     default_code = "import_disabled"
 
 
+class BrokerUnavailable(APIException):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = "CSV import is temporarily unavailable. Please try again later."
+    default_code = "broker_unavailable"
+
+
 class UploadedFileViewSet(viewsets.ModelViewSet):
     queryset = UploadedFile.objects.none()
     serializer_class = UploadedFileSerializer
@@ -147,7 +154,12 @@ class UploadedFileViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         company = get_or_create_user_company(self.request.user)
         instance = serializer.save(company=company, file_type="csv")
-        process_uploaded_file.delay(instance.id)
+        try:
+            process_uploaded_file.delay(instance.id)
+        except OperationalError:
+            instance.file.delete(save=False)
+            instance.delete()
+            raise BrokerUnavailable()
 
 class KPIViewSet(viewsets.ViewSet):
 
