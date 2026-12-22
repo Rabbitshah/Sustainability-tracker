@@ -35,7 +35,7 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 ## Security
 - **Login tokens (access and refresh) are stored in `localStorage`.** Any script injected into the page (XSS) could read them. httpOnly cookies would be safer; not built.
 - **No password reset.** The fake forgot-password page and endpoint were deleted. A user who forgets a password cannot recover the account.
-- No rate limiting or login throttling (I4 in `docs/bugs.md`: pagination and throttling not planned).
+- **Login, token refresh and register are rate limited** (10 per minute each by default; `THROTTLE_LOGIN`, `THROTTLE_REFRESH`, `THROTTLE_REGISTER`). Both login routes share one counter. **Counters live in each server process** (Django's local-memory cache), so 2 gunicorn workers count separately and a restart resets them. **The number of proxies in front of the API is unverified:** `THROTTLE_NUM_PROXIES` is unset by default, so DRF trusts the whole `X-Forwarded-For` header and a caller who sends a fake header can dodge the limit until the owner checks Render and sets it. Other endpoints are not throttled.
 - Registration says when an email already exists (S7), so it reveals which emails are registered.
 
 ## Features that are missing or limited

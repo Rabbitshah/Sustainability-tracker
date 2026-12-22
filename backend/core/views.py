@@ -4,10 +4,12 @@ from rest_framework.exceptions import APIException
 from rest_framework.permissions import AllowAny
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
-from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.decorators import action, api_view, permission_classes, throttle_classes
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework import status
 from django.db.models import Sum
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .utils import generate_emission_insight, month_comparison
 from .models import Company, EmissionRecord, UploadedFile
@@ -30,8 +32,19 @@ def get_or_create_user_company(user):
     return Company.objects.create(owner=user, name=f"{base_name}'s Company")
 
 
+class ThrottledLoginView(TokenObtainPairView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+
+class ThrottledRefreshView(TokenRefreshView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "refresh"
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@throttle_classes([ScopedRateThrottle])
 def register_user(request):
     serializer = RegisterSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -51,6 +64,9 @@ def register_user(request):
         },
         status=status.HTTP_201_CREATED,
     )
+
+
+register_user.cls.throttle_scope = "register"
 
 
 @api_view(["GET"])
