@@ -9,6 +9,7 @@ HOST=127.0.0.1
 PORT=8000
 BASE="http://$HOST:$PORT"
 SERVER_PID=""
+OUT=$(mktemp) || exit 1
 
 stop_server() {
     if [ -n "$SERVER_PID" ]; then
@@ -16,6 +17,7 @@ stop_server() {
         wait "$SERVER_PID" 2>/dev/null
         SERVER_PID=""
     fi
+    rm -f "$OUT"
 }
 # The server never outlives this script, however it ends.
 trap stop_server EXIT
@@ -53,8 +55,16 @@ if [ "$ready" -ne 1 ]; then
     exit 1
 fi
 
-SMOKE_NO_WORKER=1 python scripts/smoke_api.py "$BASE"
+SMOKE_NO_WORKER=1 python scripts/smoke_api.py "$BASE" >"$OUT" 2>&1
 rc=$?
+cat "$OUT"
+
+# smoke_api.py only prints FAIL lines and exits 0, so a failed check must be
+# turned into a failing exit code here.
+if [ "$rc" -eq 0 ] && grep -q '^FAIL' "$OUT"; then
+    echo "ci_smoke: at least one smoke check FAILED" >&2
+    rc=1
+fi
 
 stop_server
 exit "$rc"
