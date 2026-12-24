@@ -35,7 +35,7 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 ## Security
 - **Login tokens (access and refresh) are stored in `localStorage`.** Any script injected into the page (XSS) could read them. httpOnly cookies would be safer; not built.
 - **No password reset.** The fake forgot-password page and endpoint were deleted. A user who forgets a password cannot recover the account.
-- No rate limiting or login throttling (I4 in `docs/bugs.md`: pagination and throttling not planned).
+- **Login, token refresh and register are rate limited** (10 per minute each by default; `THROTTLE_LOGIN`, `THROTTLE_REFRESH`, `THROTTLE_REGISTER`). Both login routes share one counter. **Counters live in each server process** (Django's local-memory cache), so 2 gunicorn workers count separately and a restart resets them. **The number of proxies in front of the API is unverified:** `THROTTLE_NUM_PROXIES` is unset by default, so DRF trusts the whole `X-Forwarded-For` header and a caller who sends a fake header can dodge the limit until the owner checks Render and sets it. With `THROTTLE_NUM_PROXIES` unset, a caller can also send a victim's IP in `X-Forwarded-For` and use up that IP's limit (proven where clients reach the API directly; on Render it depends on how Render handles the header, not checked). Limits count all attempts, not only failed ones. Users behind a shared IP share one limit. Other endpoints are not throttled.
 - Registration says when an email already exists (S7), so it reveals which emails are registered.
 
 ## Features that are missing or limited
@@ -50,22 +50,22 @@ Plain list of what EcoTracker does not do or does not guarantee. Read this befor
 
 ## Testing
 - **No frontend tests.** Only `npm run build` and `npm run lint` run on the frontend.
-- Backend: 105 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
+- Backend: 113 automated tests plus a 37-check API smoke script (33 checks in the no-worker production stack, `SMOKE_NO_WORKER=1`).
 - Manual testing: **Chrome only, on the Vite dev server, at 1280 px and 360 px (DevTools device emulation).** Not tested: Safari, Firefox, a real phone, a production build behind a real host, other widths in between.
-- CI (GitHub Actions, D23) runs the backend tests (105, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is NOT in CI** because it needs Celery and Redis. Run it by hand before a release: `docker compose exec backend python scripts/smoke_api.py`.
+- CI (GitHub Actions, D23) runs the backend tests (113, on PostgreSQL 16), `makemigrations --check`, frontend lint and build. **The API smoke script is set up to run in CI** with `SMOKE_NO_WORKER=1` (33 checks, no Celery or Redis; `backend/scripts/ci_smoke.sh`). It has not run in CI yet. The 4 upload checks that need the worker still run only by hand: `docker compose exec backend python scripts/smoke_api.py`.
 - CI does not run any browser test, and there are no frontend tests. No load testing.
 
 ## Found during the D21b walkthrough
 All 56 browser checks passed (see `docs/bugs.md`, "D21b final walkthrough"). New small items:
 - Reports "Category split" legend wraps tightly at 360 px (F28). Readable, not pretty.
 - Dashboard tiles show 1 decimal and the donut caption shows 2 decimals, so the same total can read 25.5 and 25.52 on one screen (F30). Intended.
-- The root `Commands` file is out of date (`cd frontend`, old `docker-compose` command) (F29).
+- The old root commands file was out of date (`cd frontend`, old `docker-compose` command) and has since been deleted (F29).
 - The browser walkthrough used headless Chrome driven by a script, not a human. The owner's 10-minute visual check (`docs/DEPLOY-GATE.md`) is still needed.
 - Backend-down error state was only run on the Dashboard at 1280 px; the 360 px error state was not run.
 
 ## Demo deployment (D24)
 - **The demo has no import worker.** The production stack is web (gunicorn) + PostgreSQL + the static frontend. There is no Redis and no Celery worker, so `CSV_IMPORT_ENABLED=False` and `POST /api/files/` answers `503 {"detail": "CSV import is not available in this deployment."}` at once. Everything the frontend uses (auth, emissions, categories, kpis, health) works without Redis; verified by the smoke script (33/33) and a browser run against the production stack.
-- If the import is enabled but Redis is down, the endpoint is NOT guarded (not tested, may fail or wait). Only the dev stack (with Redis and the worker) is meant to run the import.
+- If the import is enabled but the broker (Redis) is down, `POST /api/files/` answers `503 {"detail": "CSV import is temporarily unavailable. Please try again later."}`, and the new upload row and its stored file are deleted (D-009), so nothing stays pending. Simulated (mocked `.delay`) in the `broker_down` tests. There are no retries. A broker that is reachable but hangs is not covered. Only the dev stack (with Redis and the worker) is meant to run the import.
 - The production API is **JSON only**: the Django admin and the browsable API login were removed (the admin had no registered models). No static files are served by Django, so WhiteNoise is not used.
 - Migrations run when the web container starts (`migrate --noinput` before gunicorn). This is safe with ONE web instance. With several instances starting at once, run `migrate` as a separate release step instead.
 - HSTS is set to 1 hour only (when `DJANGO_BEHIND_HTTPS_PROXY=True`). `check --deploy` still warns about `SECURE_HSTS_INCLUDE_SUBDOMAINS` (W005) and `SECURE_HSTS_PRELOAD` (W021) on purpose: both are hard to undo and depend on the final domain.
@@ -86,8 +86,7 @@ Backend: Render free web service `ecotracker-api` (Singapore). Database: Neon Fr
 - Smoke script runs against the live URL leave throwaway accounts (`smoke_a_*`, `smoke_b_*@example.com`) in the Neon database.
 
 ## Frontend hosting and cold starts (D26a, 2026-11-22)
-- **First request after idle is slow.** Measured: API 22.8 s once on 2026-11-22 (curl, D25), and 18.1 s in the browser after 17 minutes idle. The database (Neon scales to zero after 5 minutes) was asleep too, so both numbers include its wake-up; they were not measured separately. Two samples only: treat as "up to about a minute", as Render's page says. The app shows "Server is waking up" after 5 s of loading.
-- **Cold start with migrate and seed at boot (D26b, 2026-11-23, ONE sample):** the first request after 17+ minutes idle took 29.3 s (curl). From the log: about 10 s for Render to start the instance, about 9 s for migrate plus seed (this includes waking Neon), about 3 s for gunicorn. Do not quote it as typical.
+- **First request after idle is slow:** first load after idle took 18 to 29 s in 3 samples; Render says up to about a minute. Measured: API 22.8 s once on 2026-11-22 (curl, D25); 18.1 s in the browser after 17 minutes idle (both include Neon waking from scale-to-zero after 5 minutes; they were not measured separately); and 29.3 s on 2026-11-23 (curl, D26b, after 17+ minutes idle with migrate and seed at boot: from the log, about 10 s for Render to start the instance, about 9 s for migrate plus seed including waking Neon, and about 3 s for gunicorn). The app shows "Server is waking up" after 5 s of loading.
 - Frontend: Render static site (global CDN, no region choice). Free static sites count against the workspace's included 5 GB bandwidth and 500 pipeline minutes per month (render.com/pricing and render.com/docs/build-pipeline, read directly 2026-11-22).
 - **SPA rewrite rule is a manual dashboard setting** (Source `/*`, Destination `/index.html`, Action Rewrite). The Render MCP tool cannot set it, and it is not stored in the repo. Without it a hard refresh on `/login` or `/dashboard` returns 404. Set by the owner and checked on 2026-11-23: `/`, `/login`, `/signup`, `/dashboard`, `/logs`, `/reports` and `/nope` return 200; a missing file under `/assets/` still returns 404. If the static site is ever recreated, add the rule again.
 - The proxy header (`X-Forwarded-Proto`) is **proven by curl, not documented by Render**: HTTPS requests are not redirected, so it is being sent. Render could change this without notice.

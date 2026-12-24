@@ -126,7 +126,17 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
+_num_proxies = os.environ.get("THROTTLE_NUM_PROXIES", "").strip()
+
 REST_FRAMEWORK = {
+    # Throttle counters live in Django's default per-process local-memory cache (decision D-008).
+    'DEFAULT_THROTTLE_RATES': {
+        'login': os.environ.get('THROTTLE_LOGIN', '10/min'),
+        'refresh': os.environ.get('THROTTLE_REFRESH', '10/min'),
+        'register': os.environ.get('THROTTLE_REGISTER', '10/min'),
+    },
+    # Number of proxies in front of the API; unset = DRF default (decision D-012).
+    'NUM_PROXIES': int(_num_proxies) if _num_proxies else None,
     # JSON only: no browsable API, so production needs no static files (and no WhiteNoise).
     'DEFAULT_RENDERER_CLASSES': ('rest_framework.renderers.JSONRenderer',),
     'DEFAULT_PERMISSION_CLASSES': (

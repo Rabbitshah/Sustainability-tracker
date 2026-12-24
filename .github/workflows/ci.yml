@@ -51,6 +51,10 @@ jobs:
         run: python manage.py makemigrations --check --dry-run
       - name: Tests
         run: python manage.py test
+      - name: API smoke (no worker)
+        env:
+          SMOKE_NO_WORKER: "1"
+        run: sh scripts/ci_smoke.sh
 
   frontend:
     runs-on: ubuntu-latest

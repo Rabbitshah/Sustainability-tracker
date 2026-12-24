@@ -16,12 +16,10 @@ Including another URLconf
 """
 from django.urls import path, include
 from django.http import JsonResponse
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
 from core.views import (
     register_user,
+    ThrottledLoginView,
+    ThrottledRefreshView,
 )
 from django.conf import settings
 from django.conf.urls.static import static
@@ -30,10 +28,10 @@ urlpatterns = [
     path('api/', include('core.urls')),
     path('api/health/', lambda request: JsonResponse({'status': 'ok'}), name='health_check'),
     
-    path('api/auth/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/auth/login/', ThrottledLoginView.as_view(), name='token_obtain_pair'),
+    path('api/auth/refresh/', ThrottledRefreshView.as_view(), name='token_refresh'),
 
-    path('api/accounts/login/', TokenObtainPairView.as_view(), name='accounts_login'),
+    path('api/accounts/login/', ThrottledLoginView.as_view(), name='accounts_login'),
     path('api/accounts/register/', register_user, name='accounts_register'),
     
 

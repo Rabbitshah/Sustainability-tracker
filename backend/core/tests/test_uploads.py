@@ -1,10 +1,13 @@
+import os
 import shutil
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from kombu.exceptions import OperationalError
 
 from core.conversions import CATEGORIES, calculate_co2e
 from core.models import Company, EmissionRecord, UploadedFile
@@ -173,6 +176,21 @@ class UploadTests(TestCase):
         up.refresh_from_db()
         self.assertEqual(up.status, "failed")
         self.assertTrue(up.error)
+
+    # ---- broker down (D-009)
+    def test_broker_down_returns_503_with_a_detail_message(self):
+        with patch("core.views.process_uploaded_file.delay", side_effect=OperationalError("broker down")):
+            r = self.upload(HEADER + f"{TODAY},{CAT},1,{UNIT}\n")
+        self.assertEqual(r.status_code, 503, r.data)
+        self.assertTrue(r.data["detail"])
+
+    def test_broker_down_leaves_no_upload_row_and_no_stored_file(self):
+        with patch("core.views.process_uploaded_file.delay", side_effect=OperationalError("broker down")):
+            self.upload(HEADER + f"{TODAY},{CAT},1,{UNIT}\n", name="orphan_check.csv")
+        self.assertEqual(UploadedFile.objects.count(), 0)
+        stored = [f for _, _, files in os.walk(_MEDIA) for f in files if f.startswith("orphan_check")]
+        self.assertEqual(stored, [])
+        self.assertEqual(self.count(), 0)
 
     # ---- isolation
     def test_b_cannot_see_a_upload_status_or_imported_rows(self):

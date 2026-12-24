@@ -7,7 +7,7 @@ A small personal carbon tracker. You log everyday activity (electricity, petrol,
 - App: <https://ecotracker-web.onrender.com>
 - API health check: <https://ecotracker-api-rxxu.onrender.com/api/health/>
 
-**The first load can take about 30 s on the free plan** (the server sleeps after 15 minutes without traffic). Use the **demo box on the Login page** and press "Fill in the demo account". The demo account is public and is rebuilt every time the server wakes up, so changes you make there do not last. Do not enter real data.
+**The server sleeps after 15 minutes without traffic** (first load after idle took 18 to 29 s in 3 samples; Render says up to about a minute). Use the **demo box on the Login page** and press "Fill in the demo account". The demo account is public and is rebuilt every time the server wakes up, so changes you make there do not last. Do not enter real data.
 
 ## Screenshots
 
@@ -105,14 +105,14 @@ The example `.env` files contain no secrets. Never commit a real `.env`.
 ## Tests and CI
 
 ```bash
-docker compose exec backend python manage.py test            # 105 tests, all pass
+docker compose exec backend python manage.py test            # 113 tests, all pass
 docker compose exec backend python scripts/smoke_api.py      # 37 checks against the running API
 cd sustainability-frontend && npm run lint && npm run build  # no frontend unit tests
 ```
 
-- **105 backend tests** (run on 2026-11-24, on PostgreSQL 16). They include fixed-date tests for the month comparison and for the demo seed on the 1st, 28th, 29th (leap year), 31st and March 1.
-- **API smoke script:** 37/37 checks locally with the worker; 33/33 against the live API with `SMOKE_NO_WORKER=1` (run 2026-11-23). The smoke script is not part of CI.
-- **GitHub Actions** (`.github/workflows/ci.yml`) runs three jobs on push and pull request: backend (migration check + tests on PostgreSQL 16), frontend (lint + build) and prod-images (both production Docker images build).
+- **113 backend tests** (run on 2026-12-22 in a throwaway container using the SQLite fallback; CI runs them on PostgreSQL 16). They include fixed-date tests for the month comparison and for the demo seed on the 1st, 28th, 29th (leap year), 31st and March 1.
+- **API smoke script:** 37/37 checks locally with the worker; 33/33 against the live API with `SMOKE_NO_WORKER=1` (run 2026-11-23). The smoke script is set up to run in CI with `SMOKE_NO_WORKER=1` (33 checks, no worker); it has not run there yet.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs three jobs on push and pull request: backend (migration check + tests on PostgreSQL 16 + API smoke without a worker), frontend (lint + build) and prod-images (both production Docker images build).
 - There are no frontend tests and no automated browser tests.
 
 ## Deployment
@@ -121,7 +121,6 @@ cd sustainability-frontend && npm run lint && npm run build  # no frontend unit 
 - **Database:** Neon Free (PostgreSQL 16, Singapore), direct connection with SSL.
 - **Frontend:** Render static site. A `/*` to `/index.html` rewrite rule is a dashboard setting (it is not stored in the repo).
 - **Deploys are manual.** Auto-deploy is off; a deploy happens only after CI is green on that exact commit.
-- **Cold start:** the first request after the server slept took **29.3 s**. That is **one sample**, not an average. The app shows "Server is waking up" after 5 s.
 - Environment variable names are listed in `.env.prod.example`; values are set in the hosting dashboards. Steps and rollback notes are in [docs/DEPLOY-GATE.md](docs/DEPLOY-GATE.md).
 
 ## Known limitations
@@ -129,7 +128,7 @@ cd sustainability-frontend && npm run lint && npm run build  # no frontend unit 
 Full list: [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md). The top five:
 
 1. Four of five factors are UK values in an India app; electricity is CO2 only; direct emissions only.
-2. The free-plan API sleeps (first load about 30 s) and the demo account is rebuilt at every wake-up, so visitor edits are lost.
-3. Login tokens are kept in `localStorage`; there is no password reset and no login rate limiting.
+2. The free-plan API sleeps and the demo account is rebuilt at every wake-up, so visitor edits are lost.
+3. Login tokens are kept in `localStorage`; there is no password reset. Login, refresh and register are rate limited per IP (10/min, per server process); the limit can be bypassed with a fake X-Forwarded-For header until THROTTLE_NUM_PROXIES is set.
 4. CSV import has no UI and is switched off in the live demo (no Celery worker or Redis there).
 5. No frontend tests; manual checks were done in Chrome only. The server's day (month totals, month comparison, insight, demo seed) is India time (Asia/Kolkata), while the Dashboard "Today" tile and 7-day trend use the viewer's browser date, so a viewer in another time zone can see a different day.

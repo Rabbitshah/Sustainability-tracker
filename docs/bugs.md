@@ -30,7 +30,7 @@ Re-run the script after every fix. Goal: 39/39.
 | I1 | Med | `ssl_require=True` forces SSL for any `DATABASE_URL`. Breaks local Postgres. | D6 |
 | I2 | Med | Docker runs `runserver` with code mounted as a volume. No Postgres, no healthchecks. | D6/D23 |
 | I3 | Low | Dependencies unpinned except Django. Builds are not reproducible. | D6 |
-| I4 | Low | No default permission class, no pagination, no throttling in DRF settings. | D8 (permission part FIXED; pagination and throttling still open, not planned) |
+| I4 | Low | No default permission class, no pagination, no throttling in DRF settings. | D8 (permission part FIXED); throttling on login, refresh and register FIXED in v1.1 (t3); pagination still open, not planned |
 
 ## Frontend
 | ID | Sev | Problem | Fix |
@@ -57,7 +57,7 @@ Existing items F1 (route guard), F2 (fake pages), F3 (login alert) stay as liste
 | F12 | `Logs.tsx:98-129` | Form inputs are measured activity | Food = 6.2/4.1/2.8 kg constants by diet; Waste = `4 - actions x 0.9`; "renewable" multiplies kWh by 0.7 (changes the amount, not the factor); Transit = distance x 0.6. The saved `value` is an invented number, so CO2e is only as good as these guesses. Needs a product decision, not just a bug fix. | Med | D16 (FIXED: all invented constants deleted; value is a plain quantity) | VERIFIED |
 | F13 | `CategoryDonut.tsx:72-74, 93`; `Reports.tsx:127, 494` | Category names | Backend returns lowercase (`energy`, `transport`). All colour/badge/label maps and filters in Dashboard/Reports lowercase before lookup (`Dashboard.tsx:455`, `Reports.tsx:98-100, 178`), so **nothing breaks**. Cosmetic only: donut legend and tooltip show `energy`. UI cannot log `fuel` or `water` (backend has them; CSV can). `KPI /category/` returns `{category, value}` as Dashboard reads. | Low | D19 (FIXED: Reports filters, split and table use API labels; filter values are the real keys) | VERIFIED (request + read). Suspected capitalisation bug: NOT found |
 | F14 | `AIInsights.tsx:29-127, 143, 191-226` | AI page shows real analysis | Hardcoded recommendations and plan; "AI model updated 2 hours ago" is a constant; chat is fake (`initialChat` says "I've analyzed your utility bills"; every message gets the same canned reply, line 223). Only "Regenerate" calls `/kpis/ai_advice/` (real, rule-based). | Med | D18 (FIXED: AIInsights page, route and fake chat deleted; the Dashboard card "Rule-based insight" shows only `/kpis/ai_advice/`. Nothing AI-related remains on Reports) | VERIFIED |
-| F15 | `Settings.tsx:40-41, 192, 73` | Settings show the user | Hardcoded "Alex Green / alex.green@eco-workspace.com"; avatar loaded from third-party `api.dicebear.com` (a request to an outside service on every visit). No API calls at all. | Low | D15 (FIXED: Settings page and route deleted) | VERIFIED |
+| F15 | `Settings.tsx:40-41, 192, 73` | Settings show the user | Hardcoded placeholder name and email (no real user data); avatar loaded from third-party `api.dicebear.com` (a request to an outside service on every visit). No API calls at all. | Low | D15 (FIXED: Settings page and route deleted) | VERIFIED |
 | F16 | `Login.tsx:17-27`, `api.ts:15-60` | A 401 on login means bad password | The response interceptor treats any 401 as "token expired". If a stale `refreshToken` is still in localStorage, a failed login first triggers a refresh attempt. Probably harmless, not run. | Low | D17 (FIXED/NOT AN ISSUE: login/register/refresh 401s skip the refresh path; browser-verified with a stale refresh token) | SUSPECTED |
 
 ### Pages and routes with hardcoded/mock data (D15: all deleted except AIInsights, see D18)
@@ -78,7 +78,7 @@ Existing items F1 (route guard), F2 (fake pages), F3 (login alert) stay as liste
 Contract tests that guard the parts that do match: `backend/core/tests/test_frontend_contract.py`.
 
 ## Docs
-- `Commands` says `cd frontend`. The folder is `sustainability-frontend`.
+- The old root commands file said `cd frontend`. The folder is `sustainability-frontend`. The file has since been deleted.
 - The `.docx` files describe features that do not exist. (`project_overview.md` was deleted in D21b.)
 
 ## UI pass (browser walkthroughs by Claude; the user's final 10-minute visual check at D21 still gates deploy)
@@ -206,7 +206,7 @@ Not fixed, noted: Signup still shows "(c) 2024 EcoTrack Sustainability. All righ
 
 ### Findings from D21b (not fixed)
 - **F28 (Low, cosmetic):** Reports "Category split" legend wraps tightly at 360 px ("Household waste (landfill)" on three lines, kg on its own line). Readable, not pretty.
-- **F29 (Low, docs):** the root `Commands` file still says `cd frontend` (the folder is `sustainability-frontend`, same as the Docs item above) and uses the old `docker-compose` command. Left untouched (not dead, just wrong).
+- **F29 (Low, docs):** the old root commands file was out of date: it said `cd frontend` (the folder is `sustainability-frontend`, same as the Docs item above) and used the old `docker-compose` command. It has since been deleted.
 - **F30 (Info, FIXED in D24b via F36):** "Total emissions" on Dashboard tiles is 1-decimal and the donut caption is 2-decimal (25.5 vs 25.52 in the same screen). Intended, but can look like a mismatch.
 - Not tested in D21b: Safari/Firefox, a real phone, a production build, widths other than 360 and 1280, a real month rollover, Dashboard Retry at 360, signup existing-email at 1280.
 

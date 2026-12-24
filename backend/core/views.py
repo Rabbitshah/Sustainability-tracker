@@ -1,13 +1,16 @@
 from django.conf import settings
+from kombu.exceptions import OperationalError
 from rest_framework import viewsets
 from rest_framework.exceptions import APIException
 from rest_framework.permissions import AllowAny
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
-from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.decorators import action, api_view, permission_classes, throttle_classes
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework import status
 from django.db.models import Sum
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .utils import generate_emission_insight, month_comparison
 from .models import Company, EmissionRecord, UploadedFile
@@ -30,8 +33,19 @@ def get_or_create_user_company(user):
     return Company.objects.create(owner=user, name=f"{base_name}'s Company")
 
 
+class ThrottledLoginView(TokenObtainPairView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+
+class ThrottledRefreshView(TokenRefreshView):
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "refresh"
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@throttle_classes([ScopedRateThrottle])
 def register_user(request):
     serializer = RegisterSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -51,6 +65,9 @@ def register_user(request):
         },
         status=status.HTTP_201_CREATED,
     )
+
+
+register_user.cls.throttle_scope = "register"
 
 
 @api_view(["GET"])
@@ -110,6 +127,12 @@ class ImportDisabled(APIException):
     default_code = "import_disabled"
 
 
+class BrokerUnavailable(APIException):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = "CSV import is temporarily unavailable. Please try again later."
+    default_code = "broker_unavailable"
+
+
 class UploadedFileViewSet(viewsets.ModelViewSet):
     queryset = UploadedFile.objects.none()
     serializer_class = UploadedFileSerializer
@@ -131,7 +154,12 @@ class UploadedFileViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         company = get_or_create_user_company(self.request.user)
         instance = serializer.save(company=company, file_type="csv")
-        process_uploaded_file.delay(instance.id)
+        try:
+            process_uploaded_file.delay(instance.id)
+        except OperationalError:
+            instance.file.delete(save=False)
+            instance.delete()
+            raise BrokerUnavailable()
 
 class KPIViewSet(viewsets.ViewSet):
 
